@@ -554,14 +554,17 @@ Without such a change, you don't need it.
 | `deps/0Harmony.dll` | Harmony, build that mcs can compile with |
 | `deps/net10/0Harmony.dll` | Harmony, build that the game runs with |
 | `deps/LICENSES.txt` | Licences of Harmony and what is inside it |
+| `LICENSE` | Licence of this mod |
 | `out/loader/` | Built loader (`TerrariaModLoader.exe`) |
 | `out/mods/` | Built mods |
 | `build.sh` | Compiles into `out/` |
 | `install.sh` | Copies into the game folder |
 | `compile_shaders.py` | Compiles the programs for the graphics card, only needed after a change to an `.hlsl` file |
 
-## Credits
+## Licence and credits
 
+- You may use, change and share this mod, as long as you keep the name RDO1 and the
+  [MIT licence](LICENSE) with it.
 - [Harmony](https://github.com/pardeike/Harmony) by Andreas Pardeike changes the game's code while it
   runs. It is under the MIT licence, and so are the libraries inside it:
   [`deps/LICENSES.txt`](deps/LICENSES.txt).
