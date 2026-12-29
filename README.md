@@ -378,7 +378,7 @@ editing it.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `Resolution` | `270` | How fine the light is: `270`, `540` or `1080` points from top to bottom. Higher gives sharper shadows. |
+| `Resolution` | `270` | How fine the light is: `270`, `540` or `1080` points from top to bottom. Higher gives sharper shadows, but takes longer. |
 | `RelightEvery` | `1` | Redo the light on every frame (`1`), every 2nd (`2`) or every 4th (`4`). The work is spread over those frames. Higher is faster, but the light follows a moving torch a little later. |
 | `MinimumLight` | `20` | How dark a shadow can get, as a percentage of the normal game's light. `0` = pitch black, `100` = never darker than normal. |
 | `Brightness` | `100` | How bright the new light is, in percent. |
@@ -391,20 +391,16 @@ With `SmoothBlockLight = false` in `FpsUnlocker.cfg`, blocks are still lit smoot
 ray-traced light is on, as the steps don't fit it. The setting itself stays as it is.
 
 What it adds to each frame, in milliseconds, on an RTX 4060 at 2560x1440, in a cave with
-a few torches. At 240 FPS, a whole frame takes 4.2.
+a torch. At 240 FPS, a whole frame takes 4.2.
 
 | `Resolution` | `RelightEvery = 1` | `2` | `4` |
 | --- | --- | --- | --- |
-| `270` | 1.1 | 0.7 | 0.5 |
-| `540` | 3.8 | 2.0 | 1.0 |
-| `1080` | 12.2 | 6.3 | 3.2 |
+| `270` | 1.0 | 0.6 | 0.4 |
+| `540` | 2.9 | 1.6 | 0.9 |
+| `1080` | 8.4 | 4.3 | 2.4 |
 
-At the ocean with the sun up, `270` adds 1.4, 0.8 and 0.4. Zoomed in, all of these get lower, because less of
-the world is on the screen.
-
-Caves are faster than this by now: these times are from before the change to 1 ray on
-[level 3](src/mods/RayTracedLight/README.md#levels). In a jungle cave, with the light redone on every frame, that
-took off 0.4 at `270`, 2.1 at `540` and 6.9 at `1080`.
+On the surface with the sun up, `270` adds 1.1. Zoomed in, all of these get lower,
+because less of the world is on the screen.
 
 To see it for yourself, press F7 in the game:
 
