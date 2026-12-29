@@ -1,0 +1,115 @@
+// Card clock: how long the graphics card works on the light.
+//
+// For each frame, the game writes a list of commands for the graphics card. The card works through
+// it on its own, while the game is already busy with the next frame, so a stopwatch in the game can't
+// time that. But there is a command that makes the card write down what time it is. This puts one
+// in the list before the light and one after it. The times are read 3 frames later, when the
+// card is done for sure, so that nothing has to wait for them.
+//
+// The game's engine has no function for that command, so this gives it to Vulkan itself, the
+// system that the engine draws with. That needs the engine's list, and Find looks for it in
+// memory. If it isn't there, for example because the game draws with OpenGL, there is no time.
+
+using System;
+using System.Runtime.InteropServices;
+using HarmonyLib;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+
+namespace RayTracedLight
+{
+    static class CardClock
+    {
+        public const int Late = 3; // frames
+        const int Most = 16;       // times that fit in one frame
+
+        static IntPtr times;       // where the card writes them, for the last 3 frames
+        static IntPtr device;      // Vulkan's name for the card
+        static long engine, place; // where the engine's data is, and where in its list the one of Vulkan is
+        static float step;         // how long one step of the card's clock takes, in nanoseconds
+        static readonly int[] used = new int[Late]; // how many times there are for each of those frames
+        static readonly long[] read = new long[Most];
+        static int frame;
+        static bool looked;
+
+        // The chart has been opened.
+        public static void Open()
+        {
+            if (!looked) Find();
+            looked = true;
+            Array.Clear(used, 0, Late);
+        }
+
+        // Has the card write down the time, as soon as it's done with everything in the list so far.
+        public static void Mark()
+        {
+            if (times != IntPtr.Zero && used[frame] < Most) vkCmdWriteTimestamp(List, 0x2000, times, frame * Most + used[frame]++);
+        }
+
+        // At the start of a frame. Returns how long the light took 3 frames ago, in milliseconds.
+        public static float NextFrame()
+        {
+            if (times == IntPtr.Zero) return 0f;
+            frame = (frame + 1) % Late;
+            int count = used[frame];
+            float total = 0f;
+            if (count > 0 && vkGetQueryPoolResults(device, times, frame * Most, count, (IntPtr)(Most * 8), read, 8, 1) == 0)
+                for (int i = 0; i < count; i += 2) total += (read[i + 1] - read[i]) * step / 1000000f;
+            used[frame] = 0;
+            vkCmdResetQueryPool(List, times, frame * Most, Most);
+            return total;
+        }
+
+        // The list that the engine is writing now. It takes a new one for every frame.
+        static IntPtr List
+        {
+            get { return Marshal.ReadIntPtr((IntPtr)(Marshal.ReadInt64((IntPtr)(engine + 8)) + place + 8)); }
+        }
+
+        // The engine is made of three parts, and each keeps the address of the next one's data: FNA, FNA3D and SDL.
+        // Only the order of what is in there is known, so this tries every place until it finds the
+        // two descriptions of the card that Vulkan has filled in for SDL. Those start with a fixed number.
+        static void Find()
+        {
+            int memory = open("/proc/self/mem", 0);
+            var card = (IntPtr)AccessTools.Field(typeof(GraphicsDevice), "GLDevice").GetValue(Main.instance.GraphicsDevice);
+            for (int i = 0; i < 100; i++)
+            {
+                engine = Read(memory, (long)card + i * 8);
+                long list = Read(memory, engine + 8);
+                if (Read(memory, list) == 0) continue;
+                for (place = 0; place < 512; place += 8)
+                {
+                    long sdl = Read(memory, list + place);
+                    if ((int)Read(memory, sdl + 16) != 1000059001 || (int)Read(memory, sdl + 856) != 1000196000) continue;
+                    step = BitConverter.ToSingle(BitConverter.GetBytes((int)Read(memory, sdl + 752)), 0);
+                    device = (IntPtr)Read(memory, sdl + 1392);
+                    var wanted = new Wanted { type = 11, kind = 2, count = Late * Most };
+                    vkCreateQueryPool(device, ref wanted, IntPtr.Zero, out times);
+                    close(memory);
+                    return;
+                }
+            }
+            close(memory);
+        }
+
+        // Reading memory as a file is slow, but a wrong address gives 0 here instead of a crash.
+        static long Read(int memory, long address)
+        {
+            long number;
+            return pread(memory, out number, (IntPtr)8, (IntPtr)address) == (IntPtr)8 ? number : 0;
+        }
+
+        [DllImport("libc")] static extern int open(string file, int how);
+        [DllImport("libc")] static extern int close(int file);
+        [DllImport("libc")] static extern IntPtr pread(int file, out long number, IntPtr size, IntPtr place);
+
+        // Vulkan's functions, with their own names.
+        const string Vulkan = "libvulkan.so.1";
+        struct Wanted { public int type; public IntPtr next; public int flags, kind, count, unused; }
+        [DllImport(Vulkan)] static extern int vkCreateQueryPool(IntPtr device, ref Wanted wanted, IntPtr unused, out IntPtr times);
+        [DllImport(Vulkan)] static extern void vkCmdResetQueryPool(IntPtr list, IntPtr times, int first, int count);
+        [DllImport(Vulkan)] static extern void vkCmdWriteTimestamp(IntPtr list, int when, IntPtr times, int number);
+        [DllImport(Vulkan)] static extern int vkGetQueryPoolResults(IntPtr device, IntPtr times, int first, int count, IntPtr size, long[] read, long step, int kind);
+    }
+}

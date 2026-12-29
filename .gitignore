@@ -1,0 +1,17 @@
+# Built by ./build.sh
+/out/
+bin/
+obj/
+
+# Terraria's own files and decompiled code: never upload
+/Terraria
+/Content/
+/decompiled/
+/TerrariaDecompile/
+/lib64/
+Terraria*.exe
+Terraria*.bin.x86_64
+FNA.dll
+ReLogic.dll
+
+*.log

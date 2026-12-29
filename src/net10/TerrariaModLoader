@@ -1,0 +1,18 @@
+#!/bin/bash
+# Starts the mod loader on .NET 10 instead of the game's own Mono.
+# Needs the .NET 10 runtime (Arch: sudo pacman -S dotnet-runtime-10.0).
+cd "$(dirname "$(readlink -f "$0")")"
+
+if ! dotnet --list-runtimes 2>/dev/null | grep -q '^Microsoft.NETCore.App 10\.'; then
+    echo "The .NET 10 runtime is not installed (Arch: sudo pacman -S dotnet-runtime-10.0)" >&2
+    exit 1
+fi
+
+# net10 has links to the game's libraries in lib64, under the names .NET looks for.
+export LD_LIBRARY_PATH="$PWD/net10:$PWD/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+# .NET first compiles a method quickly, and makes a faster version once it's used a lot. When a loop
+# has gone around 1000 times it stops the game to do that right away, which took 4 ms for the first
+# cactus that grows. This makes it wait for 100000 times (186A0 in hexadecimal).
+export DOTNET_TC_OnStackReplacement_InitialCounter=186A0
+exec dotnet TerrariaModLoader.exe "$@"
