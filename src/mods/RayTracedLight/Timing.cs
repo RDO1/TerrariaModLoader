@@ -3,9 +3,10 @@
 // A bar of the chart is what the processor did for one frame, from bottom to top. The pink part, Present, is
 // mostly waiting: until the graphics card is done with an older frame, or the monitor can show a new one.
 //
-// The card works on the light during all of that, also while the bar is green. So its time isn't another part of
-// the bar. It is a light blue line across the bars, as high as a bar of that length would be. When it gets close to
-// the top of the bars, the light is what the game waits for.
+// The graphics card works on the light during all of that, but on the picture before this one. So its time doesn't
+// come on top of the green part (Draw). It's a light blue bar that starts at the bottom too, behind the green one. So
+// you only see it if the light took longer than the drawing. With SeparateDrawChart, the blue bars get their own chart
+// above it, where you always see them.
 
 using System;
 using System.Diagnostics;
@@ -13,6 +14,7 @@ using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Testing;
+using TerrariaModLoader;
 
 namespace RayTracedLight
 {
@@ -21,6 +23,7 @@ namespace RayTracedLight
         static readonly int Frames = DetailedFPS.FrameCount;    // in the chart
         static readonly float[] onCard = new float[Frames];     // milliseconds for each frame, 0 if not known
         static readonly TimeLogger.TimeLogData cardLine = NewLine("Ray Tracing (graphics card)"), processorLine = NewLine("Ray Tracing (processor)");
+        static CardClock clock; // from the loader
         static int frame = Frames;
         static bool open; // whether the chart is
         static long started;
@@ -34,7 +37,7 @@ namespace RayTracedLight
         public static void Start()
         {
             if (!open) return;
-            CardClock.Mark();
+            clock.Mark();
             started = Stopwatch.GetTimestamp();
         }
 
@@ -43,7 +46,7 @@ namespace RayTracedLight
         {
             if (!open) return;
             int time = (int)(Stopwatch.GetTimestamp() - started);
-            CardClock.Mark();
+            clock.Mark();
             processorLine.Add(time);
             if (pass == null) return;
             pass.Add(-time);
@@ -58,40 +61,71 @@ namespace RayTracedLight
                 if (Main.drawDiag > 0 && !open)
                 {
                     Array.Clear(onCard, 0, Frames);
-                    CardClock.Open();
+                    if (clock == null) clock = new CardClock(Main.instance.GraphicsDevice);
+                    clock.Clear();
                 }
                 open = Main.drawDiag > 0;
                 if (!open) return;
 
-                float time = CardClock.NextFrame();
+                float time = clock.NextFrame();
                 onCard[++frame % Frames] = 0f;
                 onCard[(frame - CardClock.Late) % Frames] = time;
                 if (time > 0f) cardLine.Add((int)(time / 1000f * Stopwatch.Frequency));
             }
         }
 
+        // Notes where the green part of each bar ends, while the game draws it.
+        [HarmonyPatch(typeof(DetailedFPS), "DrawRect")]
+        static class Green
+        {
+            public static readonly int[] Top = new int[Frames + 1]; // from right to left, 0 if there is none
+
+            static void Postfix(Rectangle r, Color c)
+            {
+                if (c == Color.Green && r.Width == 2) Top[(Right - r.X) / 2] = r.Y;
+            }
+        }
+
+        // The right side of the chart.
+        static int Right
+        {
+            get { return Main.screenWidth / 2 + Frames; }
+        }
+
+        // Draws the bars of the light. The game's bars are 2 pixels wide, and 6 pixels high for each millisecond.
         [HarmonyPatch(typeof(DetailedFPS), "Draw")]
         static class Chart
         {
-            // The game draws a bar 2 pixels wide for each frame, and 6 pixels high for each millisecond.
+            const int Above = 121; // how much higher the separate chart is, so that the game's "G0" fits below it
+
+            static void Prefix()
+            {
+                Array.Clear(Green.Top, 0, Green.Top.Length);
+            }
+
             static void Postfix()
             {
-                int right = Main.screenWidth / 2 + Frames;
-                bool any = false;
+                bool separate = Config.SeparateDrawChart, any = false;
+                int floor = Main.screenHeight - (separate ? Above : 0);
                 for (int i = CardClock.Late; i < Frames; i++)
                 {
                     float time = onCard[(frame - i) % Frames];
-                    if (time > 0f) Draw(right - i * 2, (int)(time * 6f) + 1, 2, 3);
-                    any |= time > 0f;
+                    if (time <= 0f) continue;
+                    any = true;
+                    int top = floor - (int)(time * 6f) - 1;
+                    int bottom = separate ? floor : Green.Top[i]; // the green part is in front of it
+                    if (bottom > top) Draw(Right - i * 2, top, 2, bottom - top, Color.DeepSkyBlue);
                 }
                 if (!any) return;
-                Draw(right + 8, 112, 8, 8);
-                Utils.DrawBorderString(Main.spriteBatch, "Ray Tracing (graphics card, at the same time)", new Vector2(right + 20, Main.screenHeight - 120), Color.White);
+                if (separate) Draw(Right - Frames * 2, floor, Frames * 2 + 2, 1, Color.White);
+                int name = floor - (separate ? 16 : 120);
+                Draw(Right + 8, name + 8, 8, 8, Color.DeepSkyBlue);
+                Utils.DrawBorderString(Main.spriteBatch, "Ray Tracing (graphics card, at the same time)", new Vector2(Right + 20, name), Color.White);
             }
 
-            static void Draw(int x, int height, int width, int thickness)
+            static void Draw(int x, int y, int width, int height, Color color)
             {
-                Main.spriteBatch.Draw(Shaders.White, new Rectangle(x, Main.screenHeight - height, width, thickness), Color.DeepSkyBlue);
+                Main.spriteBatch.Draw(Shaders.White, new Rectangle(x, y, width, height), color);
             }
         }
 

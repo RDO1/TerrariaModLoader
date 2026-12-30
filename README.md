@@ -220,7 +220,8 @@ What `FixAnimationSpeed` covers:
 | `RedrawRate` | `30` | How many times a second the walls, tiles and water around you are relit and redrawn. Lower is faster and steadier, but changed blocks show up a little later, and so does moving light with `SmoothLight = false`. `0` = like vanilla, values from 1 to 14 count as 15. Only for Color lighting. |
 | `RelightEvery` | `1` | While RayTracedLight is on: redo its light on every frame (`1`), every 2nd (`2`) or every 4th (`4`). The work is spread over those frames. Higher is faster, but the light follows a moving torch a little later. |
 | `SplitRedraw` | `true` | Spreads the heaviest step of a redraw over two frames. Only for Color lighting. |
-| `BalanceFrames` | `true` | Shows the frames at even intervals, set by the slowest recent ones. Less stutter, for a lower FPS. |
+| `BalanceFrames` | `true` | Shows the frames at even intervals, set by the slowest ones of the last second, on the processor or the graphics card. Less stutter, for a lower FPS. |
+| `OneFrameAtATime` | `false` | `true` = the graphics card finishes each frame before the game starts on the next one. The frames reach the screen at more even moments and your input sooner, but the FPS gets a lot lower. Only works with `BalanceFrames`. |
 | `PrepareNewAreas` | `true` | Gets the parts of the world you are heading to ready in advance, a bit per frame. Also loads the pictures of the blocks and walls there. |
 | `EarlyCleanup` | `true` | Cleans up memory between frames, instead of in the middle of one. |
 | `PreloadPictures` | `true` | Loads the pictures of your items, the items in the world's chests and large bosses when you enter a world, so they don't stop the game later. Uses about 20 MB of video memory early in a world, up to about 110 MB after Golem. |
@@ -411,6 +412,7 @@ editing it. How smoothly the light moves is up to [FpsUnlocker](#fpsunlocker), w
 | `Sunbeams` | `100` | Light in the air where the sun gets through, and shadows of trees and hills in between, in percent. `0` = off, up to `300`. |
 | `LightBleeding` | `100` | Sun around the edges of things at sunrise and sunset, in percent. `0` = off, up to `200`. |
 | `SmoothFading` | `2` | Smooths light where it fades into the dark: `2` = on walls and blocks, `1` = only on walls, `0` = off, so the last few steps to black show as rings around a light. All three are equally fast. |
+| `SeparateDrawChart` | `false` | For the F7 chart: `true` = the time of the graphics card gets its own chart above the game's. `false` = it's in the same chart. |
 
 With `SmoothBlockLight = false` in `FpsUnlocker.cfg`, blocks are still lit smoothly while the
 ray-traced light is on, as the steps don't fit it. The setting itself stays as it is.
@@ -432,7 +434,7 @@ To see it for yourself, press F7 in the game:
 
 | | What it shows |
 | --- | --- |
-| F7 once: the chart | A light blue line, as high as the graphics card worked on the light. It does that at the same time as everything in the bars. When the line gets close to the top of the bars, the light is what the game waits for. |
+| F7 once: the chart | Light blue bars: how long the graphics card worked on the light. They start at the bottom like the green ones (Draw), because both work at the same time. The green one is in front, so you only see blue if the light took longer than the drawing. What's left at the top (pink or grey) is waiting. With `SeparateDrawChart = true`, the blue bars get their own chart above it, where you always see them. |
 | F7 twice: the table | `Ray Tracing (graphics card)`, and `Ray Tracing (processor)` for what this mod does before that |
 
 ### Source files
@@ -454,7 +456,7 @@ picture of how they work together.
 | `WorldPicture.cs`, `Relight.hlsl` | Put the light on the world |
 | `Config.cs` | Settings file |
 | `Shaders.cs` | Loads and runs the two programs for the graphics card |
-| `Timing.cs`, `CardClock.cs` | Show in the F7 chart and table how long the light takes |
+| `Timing.cs` | Shows in the F7 chart and table how long the light takes |
 
 ## SharpUI
 
@@ -601,6 +603,7 @@ The loader has a few things that mods can use:
 | `Loader.Log(...)` | Writes a line to `TerrariaModLoader.log` |
 | `Settings.Read(...)`, `Settings.Write(...)` | Reads and rewrites the settings file of the mod. `src/loader/Settings.cs` explains how to use them. |
 | `Loader.Embedded(...)` | Gets a compiled shader (`.fxb`) that is inside the mod's DLL |
+| `CardClock` | Times how long the graphics card works on something |
 | `ExactLights` | Where the light of a held torch, projectiles, enemies and other moving things really is, between two ticks too |
 
 A shader is a small program for the graphics card, in an `.hlsl` file. After a change to one, run
@@ -614,6 +617,7 @@ Without such a change, you don't need it.
 | `src/loader/Loader.cs` | The loader |
 | `src/loader/ModSwitches.cs` | Turns mods on and off |
 | `src/loader/Settings.cs` | The settings files of the mods |
+| `src/loader/CardClock.cs` | How long the graphics card works on something |
 | `src/loader/ExactLights.cs` | Where moving lights really are, for FpsUnlocker and RayTracedLight |
 | `src/loader/Net10.cs` | Makes the game run on .NET 10 |
 | `src/loader/StandIns.cs` | Parts of .NET Framework that .NET 10 no longer has |

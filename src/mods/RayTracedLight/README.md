@@ -347,14 +347,26 @@ The water in front comes much later, on top of enemies and players. It gets the 
 
 ## How long it takes
 
-[`Timing.cs`](Timing.cs) and [`CardClock.cs`](CardClock.cs) show it when you press F7.
+[`Timing.cs`](Timing.cs) shows it when you press F7, with [`CardClock.cs`](../../loader/CardClock.cs) from the loader.
 
 **Normal game:** each bar of the chart is one frame of the processor, from bottom to top: green is drawing, and
 pink (Present) is mostly waiting for the graphics card or the monitor.
 
 **With the mod:** the graphics card works on the light while the processor is busy with other things. So its time
-is a light blue line across the bars, and not one more part of them. The line stops 3 frames early, because the card
-is done with a frame a little later than the processor.
+is a light blue bar that starts at the bottom too, behind the green one. So you only see blue if the light took longer
+than the drawing, which it rarely does at a low `Resolution`. The pink or grey part above both is waiting. The last 3
+bars have no blue yet, because its time is only read 3 frames later.
+
+The card is one picture behind: it lights one while the processor makes the next. That's why its time doesn't come on
+top of the green part. With `SeparateDrawChart = true`, the blue bars get their own chart above the game's, where you
+always see them.
+
+| Part | What it means |
+| --- | --- |
+| Orange, green | The processor is busy: the game's own rules (Update), and the list of what to draw (Draw) |
+| Light blue | The graphics card is busy with the light. When it has little to do, it slows down to save power, and this gets higher. |
+| Pink | The game waits before it shows the frame (Present): for the graphics card, the monitor, or with `BalanceFrames` until the slowest frame of the last second would be ready too |
+| Grey | The game waits for the FPS cap (Idle) |
 
 | Name | What it is |
 | --- | --- |

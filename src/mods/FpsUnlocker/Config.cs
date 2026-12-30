@@ -18,7 +18,7 @@ namespace FpsUnlocker
             SmoothProjectiles, SmoothLight, SmoothWaves, SmoothSunMoon, SmoothLogo, SmoothStars, SmoothMovingItems, SmoothCraftingScroll;
         public static bool FixCraftingScroll, FixAnimationSpeed;
         public static bool FastCaveBackground, FastSolidTiles, FastPlainBlocks, SmoothBlockLight,
-            FastLiquids, FastVines, SplitRedraw, FastWaterfalls, BalanceFrames, PrepareNewAreas, FastStars,
+            FastLiquids, FastVines, SplitRedraw, FastWaterfalls, BalanceFrames, OneFrameAtATime, PrepareNewAreas, FastStars,
             FastPlantSunlight, EarlyCleanup, FastRainbowTrails, PreloadPictures, FastTimingTable,
             FastInventory, PreloadBackgrounds;
 #pragma warning restore 649
@@ -168,9 +168,14 @@ SplitRedraw = true
 FastWaterfalls = true
 
 # Show the frames at even intervals: a frame that is ready early waits as long as the
-# slowest recent ones need. Less stutter, for a lower FPS. false = show each
-# frame as soon as it is ready.
+# slowest ones of the last second needed, on the processor or the graphics card. Less
+# stutter, for a lower FPS. false = show each frame as soon as it is ready.
 BalanceFrames = true
+
+# Have the graphics card finish each frame before the game starts on the next one, instead
+# of working on both at the same time. The frames reach the screen at more even moments
+# and your input sooner, but the FPS gets a lot lower. Only works with BalanceFrames.
+OneFrameAtATime = false
 
 # Get the parts of the world you are heading to ready in advance, a bit per frame,
 # instead of all at once when they come near the screen.

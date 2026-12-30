@@ -152,10 +152,26 @@ uneven moments.
 **With the mod:** remembers how long the frames of the last second took, ignores the slowest one in
 32, and gives every frame as much time as the slowest one left. A frame that is ready early waits.
 
+Every frame is made in two steps: the processor writes down what to draw, and the graphics card draws it.
+Both work at the same time, on different frames, so the slower one decides. In the F7 chart, this wait is
+pink (Present), like waiting for the card. Only the wait for `FpsCap` is grey (Idle).
+
+The two ways of working, for frames 1 to 3:
+
+| `OneFrameAtATime` | Processor | Graphics card |
+| --- | --- | --- |
+| `false` | draws 2, waits, draws 3, waits | works on 1, works on 2 |
+| `true` | draws 1, waits for the card, waits until it's time to show 1 | waits, works on 1, waits |
+
+With `false`, both are busy most of the time, so there are more frames. But a frame is shown when the card is done
+with it, and that isn't always after the same time. With `true`, the frame is finished before it has to be shown.
+
 | Name | What it is |
 | --- | --- |
-| `times` | How long the recent frames took |
+| `processor`, `card` | How long the two took for the recent frames |
+| `clock` | Times the graphics card. [`CardClock.cs`](../../../../loader/CardClock.cs) explains how. |
 | `FrameTime` | Works out how long each frame should last |
+| `WaitForCard` | For `OneFrameAtATime`: hands the frame to the card, and waits until it's done |
 | `Longest` | The limit: never slower than 60 FPS because of this |
 | `due` | When the next frame should be shown |
 

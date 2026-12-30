@@ -1,60 +1,69 @@
-// Card clock: how long the graphics card works on the light.
+// Card clock: how long the graphics card works on something.
 //
 // For each frame, the game writes a list of commands for the graphics card. The card works through
 // it on its own, while the game is already busy with the next frame, so a stopwatch in the game can't
-// time that. But there is a command that makes the card write down what time it is. This puts one
-// in the list before the light and one after it. The times are read 3 frames later, when the
-// card is done for sure, so that nothing has to wait for them.
+// time that. But there is a command that makes the card write down what time it is. A mod puts one
+// in the list before the work and one after it, with Mark. The times are read 3 frames later, when
+// the card is done for sure, so that nothing has to wait for them.
+//
+// RayTracedLight times the light with it, for the F7 chart, and FpsUnlocker whole frames.
 //
 // The game's engine has no function for that command, so this gives it to Vulkan itself, the
 // system that the engine draws with. That needs the engine's list, and Find looks for it in
-// memory. If it isn't there, for example because the game draws with OpenGL, there is no time.
+// memory. If it isn't there, for example because the game draws with OpenGL, every time is 0.
 
 using System;
 using System.Runtime.InteropServices;
 using HarmonyLib;
-using Microsoft.Xna.Framework.Graphics;
-using Terraria;
 
-namespace RayTracedLight
+namespace TerrariaModLoader
 {
-    static class CardClock
+    public class CardClock
     {
         public const int Late = 3; // frames
         const int Most = 16;       // times that fit in one frame
 
-        static IntPtr times;       // where the card writes them, for the last 3 frames
+        // The same for every clock:
         static IntPtr device;      // Vulkan's name for the card
         static long engine, place; // where the engine's data is, and where in its list the one of Vulkan is
         static float step;         // how long one step of the card's clock takes, in nanoseconds
-        static readonly int[] used = new int[Late]; // how many times there are for each of those frames
-        static readonly long[] read = new long[Most];
-        static int frame;
         static bool looked;
 
-        // The chart has been opened.
-        public static void Open()
+        readonly IntPtr times;     // where the card writes them, for the last 3 frames
+        readonly int[] used = new int[Late]; // how many times there are for each of those frames
+        readonly long[] read = new long[Most];
+        int frame;
+
+        // graphics: the game's GraphicsDevice
+        public CardClock(object graphics)
         {
-            if (!looked) Find();
+            if (!looked) Find((IntPtr)AccessTools.Field(graphics.GetType(), "GLDevice").GetValue(graphics));
             looked = true;
+            var wanted = new Wanted { type = 11, kind = 2, count = Late * Most };
+            if (device != IntPtr.Zero) vkCreateQueryPool(device, ref wanted, IntPtr.Zero, out times);
+        }
+
+        // Forgets the times that are still to come.
+        public void Clear()
+        {
             Array.Clear(used, 0, Late);
         }
 
         // Has the card write down the time, as soon as it's done with everything in the list so far.
-        public static void Mark()
+        public void Mark()
         {
             if (times != IntPtr.Zero && used[frame] < Most) vkCmdWriteTimestamp(List, 0x2000, times, frame * Most + used[frame]++);
         }
 
-        // At the start of a frame. Returns how long the light took 3 frames ago, in milliseconds.
-        public static float NextFrame()
+        // At the start of a frame. Returns how long the work took 3 frames ago, in milliseconds.
+        public float NextFrame()
         {
             if (times == IntPtr.Zero) return 0f;
             frame = (frame + 1) % Late;
             int count = used[frame];
             float total = 0f;
             if (count > 0 && vkGetQueryPoolResults(device, times, frame * Most, count, (IntPtr)(Most * 8), read, 8, 1) == 0)
-                for (int i = 0; i < count; i += 2) total += (read[i + 1] - read[i]) * step / 1000000f;
+                for (int i = 1; i < count; i += 2) total += (read[i] - read[i - 1]) * step / 1000000f;
             used[frame] = 0;
             vkCmdResetQueryPool(List, times, frame * Most, Most);
             return total;
@@ -69,10 +78,9 @@ namespace RayTracedLight
         // The engine is made of three parts, and each keeps the address of the next one's data: FNA, FNA3D and SDL.
         // Only the order of what is in there is known, so this tries every place until it finds the
         // two descriptions of the card that Vulkan has filled in for SDL. Those start with a fixed number.
-        static void Find()
+        static void Find(IntPtr card)
         {
             int memory = open("/proc/self/mem", 0);
-            var card = (IntPtr)AccessTools.Field(typeof(GraphicsDevice), "GLDevice").GetValue(Main.instance.GraphicsDevice);
             for (int i = 0; i < 100; i++)
             {
                 engine = Read(memory, (long)card + i * 8);
@@ -84,8 +92,6 @@ namespace RayTracedLight
                     if ((int)Read(memory, sdl + 16) != 1000059001 || (int)Read(memory, sdl + 856) != 1000196000) continue;
                     step = BitConverter.ToSingle(BitConverter.GetBytes((int)Read(memory, sdl + 752)), 0);
                     device = (IntPtr)Read(memory, sdl + 1392);
-                    var wanted = new Wanted { type = 11, kind = 2, count = Late * Most };
-                    vkCreateQueryPool(device, ref wanted, IntPtr.Zero, out times);
                     close(memory);
                     return;
                 }

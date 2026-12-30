@@ -22,7 +22,7 @@ mcs -target:exe -optimize+ -nowarn:436 \
 echo "Built out/loader/TerrariaModLoader.exe"
 
 # Each folder in src/mods/, subfolders included, becomes one mod DLL. Mods use Harmony, the loader
-# (for Loader.Log, Settings and ExactLights) and the game's own Terraria.exe and FNA.dll.
+# (for Loader.Log, Settings, CardClock and ExactLights) and the game's own Terraria.exe and FNA.dll.
 # The .fxb files, which are programs for the graphics card, go inside the DLL (-resource).
 # compile_shaders.py makes them.
 for dir in src/mods/*/; do

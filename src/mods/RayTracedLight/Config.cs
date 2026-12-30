@@ -11,6 +11,7 @@ namespace RayTracedLight
     static class Config
     {
         public static int Resolution, MinimumLight, Brightness, Sunlight, Sunbeams, LightBleeding, SmoothFading;
+        public static bool SeparateDrawChart = false;
 
         // FpsUnlocker.cfg has the settings for what changes from frame to frame: this one, and SmoothLight.
         public static readonly int RelightEvery = OfFpsUnlocker("RelightEvery", 1);
@@ -44,6 +45,10 @@ LightBleeding = 100
 # on walls (1), or not at all (0). Without it, the last few steps to black
 # show as rings around a light.
 SmoothFading = 2
+
+# The F7 chart: true = the time of the graphics card gets its own chart above
+# the game's, false = it is in the same chart.
+SeparateDrawChart = false
 ";
 
         static Config()

@@ -115,7 +115,17 @@ namespace FpsUnlocker
             // to a moment after you enter it, there is a lot of work that doesn't come back.
             if (Main.gameMenu) settled = now + 2;
             if (Config.BalanceFrames && !Main.instance.IsFixedTimeStep && now > settled)
-                frame = Math.Max(frame, FrameBalancer.FrameTime(now - started, now));
+            {
+                DetailedFPS.Begin(DetailedFPS.OperationCategory.Present); // pink in the F7 chart, like waiting for the graphics card
+                if (Config.OneFrameAtATime)
+                {
+                    FrameBalancer.WaitForCard();
+                    now = clock.Elapsed.TotalSeconds;
+                }
+                double balanced = FrameBalancer.FrameTime(now - started, now);
+                if (balanced > frame) frame = balanced;
+                else DetailedFPS.Begin(DetailedFPS.OperationCategory.Idle); // grey if it's for the FPS cap
+            }
 
             // After a frame that came late, count on from that one.
             due = Math.Max(due, now);
@@ -135,6 +145,7 @@ namespace FpsUnlocker
             double now = clock.Elapsed.TotalSeconds;
             FpsManager.LastFrame = now - started;
             started = now;
+            if (Config.BalanceFrames) FrameBalancer.StartFrame();
         }
     }
 }
