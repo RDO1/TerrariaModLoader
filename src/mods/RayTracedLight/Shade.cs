@@ -31,8 +31,8 @@ namespace RayTracedLight
     static class Shade
     {
         // How much sun a tile stops: 0 is nothing, 255 all of it. A tile of 48 takes away half.
-        // Slopes and half blocks are 250 to 254, which tells Rays.hlsl what shape they have.
-        const byte Solid = 255, Trunk = 48, Leaves = 22, Twig = 16, Glass = 11, Water = 6;
+        // Slopes and half blocks are 250 to 254, and cacti 238 to 249, which tells Rays.hlsl what shape they have.
+        const byte Solid = 255, Cactus = 249, Trunk = 48, Leaves = 22, Twig = 16, Glass = 11, Water = 6;
 
         // The result for Rays.hlsl: how much sun each tile stops, from 0 to 1, the room around it, see Room.cs,
         // 0 for ground and everything below it, or 1, and the shade of the ground that was taken off.
@@ -90,10 +90,22 @@ namespace RayTracedLight
             byte water = tile.liquid > 0 ? Water : (byte)0;
             if (!tile.active()) return water;
             int type = tile.type;
-            if (TileID.Sets.IsATreeTrunk[type] || type == TileID.PalmTree || type == TileID.Cactus)
+            if (type == TileID.Cactus) return CactusShape(tile);
+            if (TileID.Sets.IsATreeTrunk[type] || type == TileID.PalmTree)
                 return Continues(x, y - 1, type) || Continues(x, y + 1, type) ? Trunk : Twig; // a branch only touches the trunk next to it
             if (!Main.tileSolid[type]) return water;
             return Main.tileBlockLight[type] && !Main.tileSolidTop[type] ? (byte)(Solid - tile.blockType()) : Glass;
+        }
+
+        // A cactus is narrower than its tiles: 12 pixels in the middle, and 8 for an arm, on the side of
+        // the trunk. This goes by the piece of the picture that the game draws in this tile.
+        static byte CactusShape(Tile tile)
+        {
+            bool stub = tile.frameX == 108; // an arm of only one tile
+            bool right = tile.frameX == 36 || stub && tile.frameY == 18, left = tile.frameX == 54 || stub && !right;
+            int side = right ? 1 : left ? 2 : 0;
+            int top = stub ? 2 : tile.frameY > 0 ? 0 : side == 0 ? 1 : 3; // starts 0, 2, 6 or 10 pixels down
+            return (byte)(Cactus - side * 4 - top);
         }
 
         static bool Continues(int x, int y, int type)
@@ -188,7 +200,7 @@ namespace RayTracedLight
             {
                 if (tile.frameX >= 36) Add(Picture("ShroomCap", 0), new Rectangle(tile.frameY / 18 * 62, 0, 60, 42), left - 22, top - 26);
             }
-            else if (tile.type != TileID.Cactus && tile.frameY >= 198 && tile.frameX >= 22)
+            else if (tile.frameY >= 198 && tile.frameX >= 22)
             {
                 WorldGen.GetTreeFoliageDataMethod find = WorldGen.GetCommonTreeFoliageData;
                 if (tile.type >= TileID.TreeTopaz && tile.type <= TileID.TreeAmber) find = WorldGen.GetGemTreeFoliageData;

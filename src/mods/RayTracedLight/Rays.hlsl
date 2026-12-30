@@ -140,6 +140,21 @@ float FollowSun(float2 start, float2 direction, float far)
                 stops *= 2; // it's only half as thick, but should stop as much
             }
 
+            // 238 to 249 are pieces of a cactus, see CactusShape in Shade.cs.
+            if (shape > 5.5 && shape < 17.5)
+            {
+                float piece = floor(shape - 5.5), side = floor(piece / 4);
+                float2 low = float2(side < 0.5 ? 2 : side < 1.5 ? 0 : 8, max(0, (piece - side * 4) * 4 - 2)) / 16;
+                float2 high = float2(side < 0.5 ? 14 : side < 1.5 ? 8 : 16, 16) / 16;
+                float2 a = start + direction * ray.at - ray.tile, go = direction * (to - ray.at);
+                go = abs(go) < 0.00001 ? 0.00001 : go;
+                float2 in1 = (low - a) / go, in2 = (high - a) / go;
+                float2 from = min(in1, in2), until = max(in1, in2);
+                here = saturate(min(min(until.x, until.y), 1) - max(max(from.x, from.y), 0)); // the part of the way that is in it
+                stops = 1;
+                first = last = -1;
+            }
+
             // The sun shines around things that are close to it, so those throw less of a shadow.
             float way = (to - ray.at) * saturate((far - ray.at) / 8);
             outside = first < -0.001 ? 1 : outside;

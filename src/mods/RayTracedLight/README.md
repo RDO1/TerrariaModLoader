@@ -291,11 +291,13 @@ little.
 | At its tip, a hill is thin, and thin things let some of the sun through. That makes the edge of its shadow blurry. | Even a thin piece of the ground stops the sun |
 | Slopes are only half solid | Gives them a number of their own, and `FollowSun` works out which half the ray crosses |
 | Treetops are large pictures, not tiles | Counts how many pixels of each tile have leaves |
+| A cactus is narrower than its tiles | Says which piece of a cactus it is, and `FollowSun` knows how wide and high that piece is |
 | When you walk into a cave, the place of the sun on the screen can be in there too | Notes which tiles are under the ground. The sun fades out while its place goes in there. |
 
 | Name | What it is |
 | --- | --- |
 | `ShadeOf` | How much one tile stops |
+| `CactusShape` | Which piece of a cactus is in a tile: the trunk or an arm, and whether it is the top |
 | `TakeOffLayer` | Takes the layer off one side of the ground |
 | `AddLeaves` | Finds the picture of a treetop or branch, and where it goes |
 | `GetPictures` | Gets those pictures back from the graphics card when you enter a world, because that is slow |
