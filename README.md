@@ -6,11 +6,12 @@ and optional ray-traced light. It adds no items or other content, and changes no
 > **Made with AI.** Claude, an AI model, wrote the code and these texts. RDO1 decided what the mod
 > should do, and tested it in the game.
 
-It is five small mods, and the loader that starts the game with them:
+It is six small mods, and the loader that starts the game with them:
 
 - [FpsUnlocker](#fpsunlocker) runs the game above 60 FPS with less stutter.
 - [RayTracedLight](#raytracedlight) lights the world with ray tracing.
 - [SharpUI](#sharpui) makes an enlarged interface sharp instead of blurry.
+- [FastWorldGen](#fastworldgen) creates new worlds faster.
 - [TreetopFix](#treetopfix) fixes a small drawing bug of the normal game.
 - [LoadingScreenFix](#loadingscreenfix) fixes how the first loading screen of the normal game fades in.
 
@@ -46,7 +47,7 @@ It is five small mods, and the loader that starts the game with them:
 
 4. Press Play, and set Frame Skip to Off in the game's video settings.
 
-All five mods are on at first. If the game runs slowly, [turn off](#turning-mods-on-and-off)
+All six mods are on at first. If the game runs slowly, [turn off](#turning-mods-on-and-off)
 RayTracedLight, which needs a fast graphics card.
 
 To play the normal game again, empty the launch options.
@@ -103,6 +104,7 @@ so far (December 2026). The normal game, and a server you start with Host & Play
 `Mods/TerrariaModLoader.cfg` in the game folder has a line for each mod:
 
 ```
+FastWorldGen = true
 FpsUnlocker = true
 LoadingScreenFix = true
 RayTracedLight = true
@@ -470,6 +472,47 @@ Makes the enlarged interface sharp, in the game and on the title screen:
 | [`FullSizeSlots.cs`](src/mods/SharpUI/FullSizeSlots.cs) | Enlarges the inventory, and the places where you click |
 | [`FullSizeHotbar.cs`](src/mods/SharpUI/FullSizeHotbar.cs) | Enlarges the hotbar while the inventory is closed |
 | [`EvenItems.cs`](src/mods/SharpUI/EvenItems.cs) | Rounds the size of the items in the slots |
+
+## FastWorldGen
+
+Creates a new world in less time. The same seed still makes the same world, down to the last block.
+
+| New world | Small | Medium | Large |
+| --- | --- | --- | --- |
+| Normal game | 7 s | 15 s | 32 s |
+| With the mod | 6 s | 11 s | 20 s |
+| Zenith seed, normal game | 15 s | 32 s | 58 s |
+| Zenith seed, with the mod | 12 s | 22 s | 34 s |
+
+- The times are from a test program that creates worlds without drawing anything, on .NET 10.
+- The game did a lot of work twice or for nothing. The underground desert was the worst: it took
+  9 of the 32 seconds of a Large world, and now takes less than half a second.
+- 17 worlds of all sizes, with normal and special seeds, were compared with the ones of the normal game
+  (1.4.6.2) after each of the 106 steps. All were the same. After a game update that changes world
+  creation, a seed could give a slightly different world than without the mod.
+
+The setting is in `Mods/FastWorldGen.cfg` in the game folder. The mod writes this file the first time
+you reach the title screen. Restart the game after editing it.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `FairZenithGame` | `true` | For the falling star minigame while a Zenith seed world is created. `true` = faster world creation, but the same total number of stars as before: more of them fall per second, at their normal speed. `false` = fewer stars, because there is less time. |
+
+| File in `src/mods/FastWorldGen/` | What it makes faster |
+| --- | --- |
+| `DesertClusters.cs` | The shape of the underground desert |
+| `DesertPlace.cs` | Finding a place for the desert |
+| `Water.cs` | Letting water and lava settle |
+| `DesertWalls.cs` | Lava near the desert |
+| `Tracks.cs` | Finding a way for minecart tracks |
+| `TrapWires.cs` | Following the wires of traps |
+| `TileCount.cs` | Counting how big a cave is |
+| `NotTheBees.cs` | The hives and jungle of the Zenith seed |
+| `LookUpOnce.cs` | Looking up the same block many times |
+| `RandomNumbers.cs` | Random numbers |
+| `Parts.cs` | Remembers where in the world something is, for `Tracks.cs` and `DesertWalls.cs` |
+| `FairZenithGame.cs` | Not faster: the number of stars in the minigame |
+| `Config.cs` | Settings file |
 
 ## TreetopFix
 
