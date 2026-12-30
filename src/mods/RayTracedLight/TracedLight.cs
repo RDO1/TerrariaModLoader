@@ -7,7 +7,7 @@
 //   3. Rays:    once for each level, starting with the farthest
 //   4. Average: brings all of it together in the finished picture
 //
-// With RelightEvery = 2 or 4, each frame does an equal part of the rays, and the old
+// With RelightEvery = 2 or 4 in FpsUnlocker.cfg, each frame does an equal part of the rays, and the old
 // picture is used until the new one is finished.
 
 using System;
@@ -17,6 +17,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Graphics.PackedVector;
 using Terraria;
+using TerrariaModLoader;
 
 namespace RayTracedLight
 {
@@ -58,6 +59,13 @@ namespace RayTracedLight
         [HarmonyPatch(typeof(Main), "RenderToTargets")]
         static class EveryFrame
         {
+            // Harmony calls this when it loads the mod.
+            static bool Prepare()
+            {
+                ExactLights.Start();
+                return true;
+            }
+
             static void Postfix()
             {
                 if (!EvenLight.InUse)

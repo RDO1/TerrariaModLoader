@@ -15,8 +15,7 @@ ticks, frames, how the game redraws the world, and words like `Prefix` and `Post
 - [Following the rays](#following-the-rays): [levels](#levels), [from tile to tile](#from-tile-to-tile),
   [bouncing](#bouncing), [the finished picture](#the-finished-picture)
 - [Daylight and the sun](#daylight-and-the-sun): [daylight](#daylight), [the sun](#the-sun), [shade](#shade)
-- [Putting the light on the world](#putting-the-light-on-the-world): [even light](#even-light), [the world in its own picture](#the-world-in-its-own-picture),
-  [waves](#waves)
+- [Putting the light on the world](#putting-the-light-on-the-world): [even light](#even-light), [the world in its own picture](#the-world-in-its-own-picture)
 
 ## The idea
 
@@ -33,7 +32,8 @@ pictures are multiplied with each other.
 flowchart TD
     game["The game: what each tile is,<br>and how much light it gives"] --> tiles["TileLights.cs, Crowd.cs, Room.cs"]
     game --> day["Daylight.cs"]
-    things["Players, enemies, projectiles, sparks"] --> moving["MovingLights.cs"]
+    things["Players, enemies, projectiles, sparks"] --> exact["ExactLights.cs in the loader:<br>where their light really is"]
+    exact --> moving["MovingLights.cs"]
     trees["Trees and blocks"] --> shade["Shade.cs"]
     tiles --> traced["TracedLight.cs runs Rays.hlsl:<br>the picture of the light"]
     moving --> traced
@@ -47,7 +47,7 @@ flowchart TD
 | When | What happens |
 | --- | --- |
 | When the game lights the world, 15 to 30 times a second | `TileLights.cs` notes what every tile does with light. `Daylight.cs` and `Shade.cs` work in the background. |
-| 60 times a second, in every tick | `MovingLights.cs` remembers the lights that move |
+| 60 times a second, in every tick | `ExactLights.cs` remembers the lights that move, and `MovingLights.cs` gets them ready |
 | On every frame | `TracedLight.cs` makes the picture of the light, and `WorldPicture.cs` puts it on the world |
 
 ## What the rays need to know
@@ -94,26 +94,32 @@ counts how much light there is around each tile, and gives each its share.
 
 ### Moving lights
 
-[`MovingLights.cs`](MovingLights.cs)
+[`ExactLights.cs`](../../loader/ExactLights.cs) in the loader, and [`MovingLights.cs`](MovingLights.cs)
 
 **Normal game:** gives the light of a held torch to the tile it is in, so it jumps from tile to tile.
 
-**With the mod:** `Lighting.AddLight` still gets the exact place in pixels. This remembers it, along
-with the player, enemy, projectile or item it belongs to. On every frame, it follows that one and
-shares the light between the 4 nearest tiles.
+**With the mod:** `Lighting.AddLight` still gets the exact place in pixels. `ExactLights.cs` remembers it, along
+with the player, enemy, projectile or item it belongs to, and follows that one on every frame.
+`MovingLights.cs` then shares the light between the 4 nearest tiles.
+
+FpsUnlocker uses the same places for the light of the normal game, when this mod is off. Its setting
+`SmoothLight` turns them on and off for both.
 
 When you turn around, a held torch goes to your other hand at once, 3 tiles away. Its light would
 flicker, most of all with a sandstorm jump, which turns you every 4 ticks. So after a jump like that, the
 light glides to its new place in about a third of a second.
 
-| Name | What it is |
+| Name in `ExactLights.cs` | What it is |
 | --- | --- |
 | `Things` | Notes who is updating now, so who the next lights belong to |
 | `Keep` | Remembers one light |
-| `Collect` | Once per tick: gets the new lights ready. The old ones fade into them. |
-| `GlideFrom` | Lets a light glide after a jump |
-| `AddTo` | Once per frame: adds all lights to the tiles |
 | `Lines` | Light that comes as a line of tiles, like that of lasers and light pets |
+| `GlideFrom` | Lets a light glide after a jump |
+
+| Name in `MovingLights.cs` | What it is |
+| --- | --- |
+| `Collect` | Once per tick: gets the new lights ready. The old ones fade into them. |
+| `AddTo` | Once per frame: adds all lights to the tiles |
 | `AddSparks` | Sparks only give a little light, and fade in and out. One spark could light up a whole cave otherwise. |
 
 > **C#:** a `ConditionalWeakTable` is a list that forgets by itself what the game doesn't use
@@ -146,7 +152,7 @@ at the same time.
 | 4 | `Average` | The finished picture |
 | 5 | `Edges` | A finer picture of the sun, so that its shadows have clean edges |
 
-With `RelightEvery = 2` or `4`, each frame does an equal part of steps 2 and 3. `costs` says how long each
+With `RelightEvery = 2` or `4` in `FpsUnlocker.cfg`, each frame does an equal part of steps 2 and 3. `costs` says how long each
 level takes, so that the parts come out equal.
 
 ### Levels
@@ -338,15 +344,6 @@ The water in front comes much later, on top of enemies and players. It gets the 
 | `WorldStarts`, `WorldEnds` | The moments in the game's code between which walls and blocks are drawn |
 | `Finish` | Puts the light on them |
 | `CanCapture` | The game only draws in a picture when an effect needs it. This makes it always do that. |
-
-### Waves
-
-[`Waves.cs`](Waves.cs)
-
-**Normal game:** bends still water with a small picture of random spots. It is stretched so far that
-you can see its pixels as blocks.
-
-**With the mod:** makes a copy of that picture once, 4 times as large and with round spots.
 
 ## How long it takes
 

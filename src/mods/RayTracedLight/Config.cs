@@ -3,26 +3,27 @@
 
 using System;
 using System.Linq;
+using HarmonyLib;
 using TerrariaModLoader;
 
 namespace RayTracedLight
 {
     static class Config
     {
-        public static int Resolution, RelightEvery, MinimumLight, Brightness, Sunlight, Sunbeams, LightBleeding, SmoothFading, SmoothWaves;
+        public static int Resolution, MinimumLight, Brightness, Sunlight, Sunbeams, LightBleeding, SmoothFading;
+
+        // FpsUnlocker.cfg has the settings for what changes from frame to frame: this one, and SmoothLight.
+        public static readonly int RelightEvery = OfFpsUnlocker("RelightEvery", 1);
 
         const string Text =
 @"# RayTracedLight settings. Restart the game after editing.
 # To turn the whole mod off, use TerrariaModLoader.cfg.
+# FpsUnlocker.cfg has the settings for how smoothly the light moves: SmoothLight
+# and RelightEvery.
 
 # How fine the light is: 135, 270, 540 or 1080 points from top to bottom.
 # Higher gives sharper shadows, but takes longer. 135 is the fastest.
 Resolution = 270
-
-# Redo the light on every frame (1), every 2nd frame (2) or every 4th (4).
-# The work is spread evenly over those frames, so 4 costs about a quarter
-# per frame. The light then follows a moving torch a little later.
-RelightEvery = 1
 
 # How dark a shadow can get, as a percentage of the normal game's light.
 # 0 = pitch black where no light reaches, 100 = never darker than normal.
@@ -43,25 +44,26 @@ LightBleeding = 100
 # on walls (1), or not at all (0). Without it, the last few steps to black
 # show as rings around a light.
 SmoothFading = 2
-
-# Smooths the movement in water that nobody touches (1), instead of
-# showing it in blocks like the normal game (0).
-SmoothWaves = 1
 ";
 
         static Config()
         {
             Settings.Read(typeof(Config), Text);
             Resolution = Nearest(Resolution, 135, 270, 540, 1080);
-            RelightEvery = Nearest(RelightEvery, 1, 2, 4);
             MinimumLight = Limit(MinimumLight, 0, 100);
             Brightness = Limit(Brightness, 10, 300);
             Sunlight = Limit(Sunlight, 0, 200);
             Sunbeams = Limit(Sunbeams, 0, 300);
             LightBleeding = Limit(LightBleeding, 0, 200);
             SmoothFading = Limit(SmoothFading, 0, 2);
-            SmoothWaves = Limit(SmoothWaves, 0, 1);
             Settings.Write(typeof(Config), Text);
+        }
+
+        // A setting of the FPS unlocker, or a normal value if that mod isn't there.
+        static T OfFpsUnlocker<T>(string name, T normal)
+        {
+            Type unlocker = AccessTools.TypeByName("FpsUnlocker.Config");
+            return unlocker == null ? normal : (T)AccessTools.Field(unlocker, name).GetValue(null);
         }
 
         static int Nearest(int number, params int[] possible)

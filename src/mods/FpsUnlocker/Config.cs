@@ -10,12 +10,12 @@ namespace FpsUnlocker
     static class Config
     {
 #pragma warning disable 649 // the compiler can't see that Settings.Read gives these their values
-        public static int FpsCap, RedrawRate;
+        public static int FpsCap, RedrawRate, RelightEvery;
         public static float SnapDistance;
         public static string CraftingSpeed;
         public static int CraftingSteps; // the same as a number: steps per tick, or 0 for Unlocked
         public static bool SmoothMovement, SmoothCursor, SmoothNPCs, SmoothItems, SmoothDust, SmoothGore,
-            SmoothProjectiles, SmoothSunMoon, SmoothLogo, SmoothStars, SmoothMovingItems, SmoothCraftingScroll;
+            SmoothProjectiles, SmoothLight, SmoothWaves, SmoothSunMoon, SmoothLogo, SmoothStars, SmoothMovingItems, SmoothCraftingScroll;
         public static bool FixCraftingScroll, FixAnimationSpeed;
         public static bool FastCaveBackground, FastSolidTiles, FastPlainBlocks, SmoothBlockLight,
             FastLiquids, FastVines, SplitRedraw, FastWaterfalls, BalanceFrames, PrepareNewAreas, FastStars,
@@ -63,6 +63,15 @@ SmoothGore = true
 # Move projectiles (arrows, spells, minions, hooks, sword slashes, whips)
 # smoothly between ticks.
 SmoothProjectiles = true
+
+# Move the light of torches in your hand, projectiles, enemies and other moving
+# things smoothly, instead of from block to block. Also for the shadows of
+# RayTracedLight. Only for Color lighting.
+SmoothLight = true
+
+# Smooth the movement in water that nobody touches, instead of showing it in
+# blocks. Needs Waves Quality on in the game's video settings.
+SmoothWaves = true
 
 # Move the sun and moon on the title screen smoothly between ticks, also while
 # you drag them or steer the moon in the Zenith seed minigame.
@@ -118,10 +127,17 @@ FixAnimationSpeed = true
 
 # How many times a second the game relights and redraws the walls, tiles and
 # water around you. Fewer redraws mean a higher and steadier frame rate, but
-# moving light and blocks you place or break show up a little later. The game
-# itself does 15 at 60 FPS. Values from 1 to 14 are raised to 15.
-# 0 = once every 4 drawn frames, like vanilla. Only for Color lighting.
+# blocks you place or break show up a little later, and so does moving light
+# with SmoothLight = false. The game itself does 15 at 60 FPS. Values from 1 to
+# 14 are raised to 15. 0 = once every 4 drawn frames, like vanilla. Only for
+# Color lighting.
 RedrawRate = 30
+
+# While RayTracedLight is on: redo its light on every frame (1), every 2nd
+# frame (2) or every 4th (4). The work is spread evenly over those frames, so 4
+# costs about a quarter per frame. The light then follows a moving torch a
+# little later.
+RelightEvery = 1
 
 # Draw the background of the caves in a few large pieces, instead of up to 9 for
 # each 16x16 square.
@@ -195,6 +211,7 @@ PreloadBackgrounds = true
             Settings.Read(typeof(Config), Text);
             FpsCap = AtLeast(60, FpsCap);
             RedrawRate = AtLeast(15, RedrawRate);
+            RelightEvery = RelightEvery >= 4 ? 4 : RelightEvery >= 2 ? 2 : 1;
             CraftingSteps = Array.FindIndex(craftingSpeeds, name => name.Equals(CraftingSpeed, StringComparison.OrdinalIgnoreCase));
             if (CraftingSteps < 0) CraftingSteps = 1;
             CraftingSpeed = craftingSpeeds[CraftingSteps];

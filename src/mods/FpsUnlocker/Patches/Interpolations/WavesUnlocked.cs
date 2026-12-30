@@ -15,9 +15,9 @@ using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent.Shaders;
 
-namespace RayTracedLight
+namespace FpsUnlocker
 {
-    static class Waves
+    static class WavesUnlocked
     {
         const int Larger = 4;        // times
         const float Round = 1.6f;    // how far each spot is spread out, in pixels of the small picture
@@ -32,7 +32,7 @@ namespace RayTracedLight
         {
             static void Postfix(bool ____usingRenderTargets)
             {
-                if (Config.SmoothWaves == 0 || !____usingRenderTargets) return; // false: the waves are off
+                if (!Config.SmoothWaves || !FpsManager.Unlocked || !____usingRenderTargets) return; // false: the waves are off
                 GraphicsDevice card = Main.instance.GraphicsDevice;
                 if (smooth == null) smooth = Smooth((Texture2D)card.Textures[1]);
                 card.Textures[1] = smooth;

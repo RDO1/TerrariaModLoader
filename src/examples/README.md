@@ -2,11 +2,11 @@
 
 Pictures and short films of the settings, so that you don't have to restart the game to compare them.
 
-- [FpsUnlocker](#fpsunlocker): [smooth block light](#smooth-block-light)
+- [FpsUnlocker](#fpsunlocker): [smooth block light](#smooth-block-light), [smooth waves](#smooth-waves),
+  [relighting less often](#relighting-less-often)
 - [RayTracedLight](#raytracedlight): [normal game or mod](#normal-game-or-mod), [resolution](#resolution),
-  [relighting less often](#relighting-less-often), [sunbeams](#sunbeams), [sunlight](#sunlight),
-  [light bleeding](#light-bleeding), [minimum light](#minimum-light), [smooth fading](#smooth-fading),
-  [smooth waves](#smooth-waves)
+  [sunbeams](#sunbeams), [sunlight](#sunlight), [light bleeding](#light-bleeding),
+  [minimum light](#minimum-light), [smooth fading](#smooth-fading)
 
 | Good to know | |
 | --- | --- |
@@ -24,6 +24,26 @@ game. With `true`, the default, it is blended. Both are as fast. RayTracedLight 
 
 ![A torch in a cave: on the left the light in the rock gets darker in square steps, on the right it is smooth](smooth-block-light.webp)
 
+### Smooth waves
+
+`SmoothWaves` smooths the movement in water that nobody touches. With `false`, the surface has steps like in the normal
+game. `true` is the default. Both pictures are enlarged.
+
+![The surface of the water: on the left with steps, on the right smooth](smooth-waves.webp)
+
+### Relighting less often
+
+`RelightEvery` is for when RayTracedLight is on. It redoes that light on every frame (`1`, the default), every 2nd (`2`)
+or every 4th (`4`).
+
+**At 60 FPS**, the light follows the torch a little later with `2`, and clearly later with `4`. Look at the shadows:
+
+![Film at 60 FPS: with RelightEvery at 4, the shadows trail behind the torch](relight-60fps.webp)
+
+**At 240 FPS**, there is hardly a difference. This film runs at a quarter of the real speed:
+
+![Film at 240 FPS, slowed down 4 times: 1 and 4 look almost the same](relight-240fps.webp)
+
 ## RayTracedLight
 
 The settings are in `Mods/RayTracedLight.cfg`, and the [main README](../../README.md#raytracedlight) explains them.
@@ -40,18 +60,6 @@ Higher gives sharper shadows, but takes longer. How much longer is in a table in
 [main README](../../README.md#raytracedlight). `270` is the default.
 
 ![The shadows of a row of small blocks above a torch, at 135, 270, 540 and 1080](resolution.webp)
-
-### Relighting less often
-
-`RelightEvery` redoes the light on every frame (`1`, the default), every 2nd (`2`) or every 4th (`4`).
-
-**At 60 FPS**, the light follows the torch a little later with `2`, and clearly later with `4`. Look at the shadows:
-
-![Film at 60 FPS: with RelightEvery at 4, the shadows trail behind the torch](relight-60fps.webp)
-
-**At 240 FPS**, there is hardly a difference. This film runs at a quarter of the real speed:
-
-![Film at 240 FPS, slowed down 4 times: 1 and 4 look almost the same](relight-240fps.webp)
 
 ### Sunbeams
 
@@ -85,13 +93,6 @@ the left side of the cave, where the light of the torch doesn't reach:
 pictures are 16 times brighter than in the game, because the rings are hard to see otherwise. `2` is the default.
 
 ![A dark wall, 16 times brighter: on the left with rings, on the right without](smooth-fading.webp)
-
-### Smooth waves
-
-`SmoothWaves` smooths the movement in water that nobody touches. With `0`, the surface has steps like in the normal
-game. `1` is the default. Both pictures are enlarged.
-
-![The surface of the water: on the left with steps, on the right smooth](smooth-waves.webp)
 
 ---
 

@@ -164,6 +164,8 @@ These move smoothly between ticks when `true`, and at 60 FPS when `false`.
 | `SmoothItems` | `true` | Swung items (they follow your hand either way) |
 | `SmoothMovingItems` | `true` | Items in the world: falling, sliding, pulled towards you |
 | `SmoothProjectiles` | `true` | Arrows, spells, minions, hooks, sword slashes, whips |
+| `SmoothLight` | `true` | The light of a torch in your hand, projectiles, enemies and other moving things. In the normal game it jumps from block to block. With RayTracedLight on, this goes for its light and shadows too. Only for Color lighting. |
+| `SmoothWaves` | `true` | Movement in water that nobody touches. In the normal game it is in blocks, and the surface jumps by whole pixels. Needs Waves Quality on in the game's video settings. |
 | `SmoothDust` | `true` | Sparks, smoke, blood drops and other small particles |
 | `SmoothGore` | `true` | Body chunks, falling leaves, smoke puffs |
 | `SmoothCraftingScroll` | `true` | Scrolling crafting and banner lists. Needs `FixCraftingScroll`. |
@@ -215,7 +217,8 @@ What `FixAnimationSpeed` covers:
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `RedrawRate` | `30` | How many times a second the walls, tiles and water around you are relit and redrawn. Lower is faster and steadier, but moving light and changed blocks show up a little later. `0` = like vanilla, values from 1 to 14 count as 15. Only for Color lighting. |
+| `RedrawRate` | `30` | How many times a second the walls, tiles and water around you are relit and redrawn. Lower is faster and steadier, but changed blocks show up a little later, and so does moving light with `SmoothLight = false`. `0` = like vanilla, values from 1 to 14 count as 15. Only for Color lighting. |
+| `RelightEvery` | `1` | While RayTracedLight is on: redo its light on every frame (`1`), every 2nd (`2`) or every 4th (`4`). The work is spread over those frames. Higher is faster, but the light follows a moving torch a little later. |
 | `SplitRedraw` | `true` | Spreads the heaviest step of a redraw over two frames. Only for Color lighting. |
 | `BalanceFrames` | `true` | Shows the frames at even intervals, set by the slowest recent ones. Less stutter, for a lower FPS. |
 | `PrepareNewAreas` | `true` | Gets the parts of the world you are heading to ready in advance, a bit per frame. Also loads the pictures of the blocks and walls there. |
@@ -271,6 +274,9 @@ its files.
 | `DustUnlocked.cs` | Dust: sparks, smoke, blood drops, digging bits |
 | `GoreUnlocked.cs` | Gore: body chunks, falling leaves, smoke puffs |
 | `ProjectileUnlocked.cs` | Projectiles: arrows, spells, minions, hooks, slashes, whips |
+| `LightUnlocked.cs` | Light of torches in your hand, projectiles, enemies and other moving things |
+| `LightOnWorld.cs`, `.hlsl` | Puts that light on the walls and blocks, without redrawing them. Not used while RayTracedLight is on. |
+| `WavesUnlocked.cs` | Movement in water that nobody touches |
 | `SunMoonUnlocked.cs` | Sun and moon on the title screen, also while you drag them, and the moon in the Zenith seed minigame |
 | `LogoUnlocked.cs` | Terraria logo on the title screen |
 | `StarUnlocked.cs` | Falling stars on the title screen and in the Zenith seed minigame |
@@ -361,7 +367,7 @@ By day, trees and hills throw shadows, with sunbeams in between. This is the `Su
 
 ![Trees and a hill by day with Sunbeams at 0, 100 and 300](src/examples/sunbeams.webp)
 
-More pictures: [every setting](src/examples/README.md#raytracedlight), such as the resolutions and `RelightEvery`.
+More pictures: [every setting](src/examples/README.md#raytracedlight), such as the resolutions.
 
 | | Normal game | With the mod |
 | --- | --- | --- |
@@ -373,7 +379,6 @@ More pictures: [every setting](src/examples/README.md#raytracedlight), such as t
 | Torches by day | Can't be seen | Can't be seen in the sun, but light up the shade of trees and hills |
 | Low sun | A golden edge on leaves | Shines around the edges of everything |
 | Daylight in the ground | Copies every step of the blocks, and stops before it is black | Round, and fades all the way out |
-| Movement in still water | In blocks, and the surface jumps by whole pixels | Soft and round, and the surface moves smoothly |
 
 - Walls, blocks, plants, water and lava get the new light. Characters, enemies, projectiles
   and items keep that of the normal game, and so do the sky and the far background.
@@ -394,19 +399,18 @@ More pictures: [every setting](src/examples/README.md#raytracedlight), such as t
 ### Settings
 
 The settings are in `Mods/RayTracedLight.cfg` in the game folder. Restart the game after
-editing it.
+editing it. How smoothly the light moves is up to [FpsUnlocker](#fpsunlocker), with `SmoothLight` and
+`RelightEvery` in `Mods/FpsUnlocker.cfg`.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `Resolution` | `270` | How fine the light is: `135`, `270`, `540` or `1080` points from top to bottom. Higher gives sharper shadows, but takes longer. `135` is the fastest, with much softer shadows. |
-| `RelightEvery` | `1` | Redo the light on every frame (`1`), every 2nd (`2`) or every 4th (`4`). The work is spread over those frames. Higher is faster, but the light follows a moving torch a little later. |
 | `MinimumLight` | `20` | How dark a shadow can get, as a percentage of the normal game's light. `0` = pitch black, `100` = never darker than normal. |
 | `Brightness` | `100` | How bright the new light is, in percent. |
 | `Sunlight` | `100` | Shadows of the sun, and brighter spots where it shines, in percent. `0` = off, up to `200`. |
 | `Sunbeams` | `100` | Light in the air where the sun gets through, and shadows of trees and hills in between, in percent. `0` = off, up to `300`. |
 | `LightBleeding` | `100` | Sun around the edges of things at sunrise and sunset, in percent. `0` = off, up to `200`. |
 | `SmoothFading` | `2` | Smooths light where it fades into the dark: `2` = on walls and blocks, `1` = only on walls, `0` = off, so the last few steps to black show as rings around a light. All three are equally fast. |
-| `SmoothWaves` | `1` | Smooths the movement in water that nobody touches. `0` = in blocks like the normal game. Needs Waves Quality on in the game's video settings. |
 
 With `SmoothBlockLight = false` in `FpsUnlocker.cfg`, blocks are still lit smoothly while the
 ray-traced light is on, as the steps don't fit it. The setting itself stays as it is.
@@ -440,7 +444,7 @@ picture of how they work together.
 | --- | --- |
 | `TileLights.cs` | Notes how bright and how solid every tile around the screen is |
 | `Crowd.cs` | Shares the brightness between lights that are close together, like the tiles of a chandelier |
-| `MovingLights.cs` | Has the light of players, enemies, projectiles and dropped items move along with them, and keeps sparks from flickering |
+| `MovingLights.cs` | Gets the light of players, enemies, projectiles and dropped items ready for the rays, and keeps sparks from flickering |
 | `Room.cs` | Lets the rays cross open air, water and deep ground in large steps, which is much faster |
 | `TracedLight.cs`, `Rays.hlsl` | Follow the rays, and make the picture of the light, on the graphics card |
 | `Daylight.cs` | Keeps the light of the sky and the underworld as in the normal game, but round inside the ground |
@@ -448,7 +452,6 @@ picture of how they work together.
 | `Shade.cs` | What throws a shadow in the sun: blocks, trunks and leaves |
 | `EvenLight.cs` | Has the game draw the world without its own shadows |
 | `WorldPicture.cs`, `Relight.hlsl` | Put the light on the world |
-| `Waves.cs` | Smooths the movement in still water |
 | `Config.cs` | Settings file |
 | `Shaders.cs` | Loads and runs the two programs for the graphics card |
 | `Timing.cs`, `CardClock.cs` | Show in the F7 chart and table how long the light takes |
@@ -598,6 +601,7 @@ The loader has a few things that mods can use:
 | `Loader.Log(...)` | Writes a line to `TerrariaModLoader.log` |
 | `Settings.Read(...)`, `Settings.Write(...)` | Reads and rewrites the settings file of the mod. `src/loader/Settings.cs` explains how to use them. |
 | `Loader.Embedded(...)` | Gets a compiled shader (`.fxb`) that is inside the mod's DLL |
+| `ExactLights` | Where the light of a held torch, projectiles, enemies and other moving things really is, between two ticks too |
 
 A shader is a small program for the graphics card, in an `.hlsl` file. After a change to one, run
 `compile_shaders.py`. It writes the `.fxb` file next to it, which `build.sh` puts in the DLL.
@@ -610,6 +614,7 @@ Without such a change, you don't need it.
 | `src/loader/Loader.cs` | The loader |
 | `src/loader/ModSwitches.cs` | Turns mods on and off |
 | `src/loader/Settings.cs` | The settings files of the mods |
+| `src/loader/ExactLights.cs` | Where moving lights really are, for FpsUnlocker and RayTracedLight |
 | `src/loader/Net10.cs` | Makes the game run on .NET 10 |
 | `src/loader/StandIns.cs` | Parts of .NET Framework that .NET 10 no longer has |
 | `src/net10/` | Start script and settings for .NET 10 |

@@ -9,18 +9,22 @@ cd "$(dirname "$(readlink -f "$0")")"
 GAME_DIR="${1:-$HOME/.local/share/Steam/steamapps/common/Terraria}"
 mkdir -p out/loader out/mods
 
-# The loader: an .exe that uses Harmony. mcs belongs to Mono, but .NET 10 can run the result.
+# The loader: an .exe that uses Harmony, and the game for ExactLights.cs. mcs belongs to Mono, but
+# .NET 10 can run the result.
 # Warning 436 is about StandIns.cs, which has types that Mono has as well.
 mcs -target:exe -optimize+ -nowarn:436 \
     -out:out/loader/TerrariaModLoader.exe \
     -r:deps/0Harmony.dll \
     -r:System.Drawing.dll \
+    -r:"$GAME_DIR/Terraria.exe" \
+    -r:"$GAME_DIR/FNA.dll" \
     src/loader/*.cs
 echo "Built out/loader/TerrariaModLoader.exe"
 
 # Each folder in src/mods/, subfolders included, becomes one mod DLL. Mods use Harmony, the loader
-# (for Loader.Log and Settings) and the game's own Terraria.exe and FNA.dll. The .fxb files, which are
-# programs for the graphics card, go inside the DLL (-resource). compile_shaders.py makes them.
+# (for Loader.Log, Settings and ExactLights) and the game's own Terraria.exe and FNA.dll.
+# The .fxb files, which are programs for the graphics card, go inside the DLL (-resource).
+# compile_shaders.py makes them.
 for dir in src/mods/*/; do
     name="$(basename "$dir")"
     shaders=()
