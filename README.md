@@ -378,13 +378,14 @@ editing it.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `Resolution` | `270` | How fine the light is: `270`, `540` or `1080` points from top to bottom. Higher gives sharper shadows, but takes longer. |
+| `Resolution` | `270` | How fine the light is: `135`, `270`, `540` or `1080` points from top to bottom. Higher gives sharper shadows, but takes longer. `135` is the fastest, with much softer shadows. |
 | `RelightEvery` | `1` | Redo the light on every frame (`1`), every 2nd (`2`) or every 4th (`4`). The work is spread over those frames. Higher is faster, but the light follows a moving torch a little later. |
 | `MinimumLight` | `20` | How dark a shadow can get, as a percentage of the normal game's light. `0` = pitch black, `100` = never darker than normal. |
 | `Brightness` | `100` | How bright the new light is, in percent. |
 | `Sunlight` | `100` | Shadows of the sun, and brighter spots where it shines, in percent. `0` = off, up to `200`. |
 | `Sunbeams` | `100` | Light in the air where the sun gets through, and shadows of trees and hills in between, in percent. `0` = off, up to `300`. |
 | `LightBleeding` | `100` | Sun around the edges of things at sunrise and sunset, in percent. `0` = off, up to `200`. |
+| `SmoothFading` | `2` | Smooths light where it fades into the dark: `2` = on walls and blocks, `1` = only on walls, `0` = off, so the last few steps to black show as rings around a light. All three are equally fast. |
 | `SmoothWaves` | `1` | Smooths the movement in water that nobody touches. `0` = in blocks like the normal game. Needs Waves Quality on in the game's video settings. |
 
 With `SmoothBlockLight = false` in `FpsUnlocker.cfg`, blocks are still lit smoothly while the
@@ -395,11 +396,12 @@ a torch. At 240 FPS, a whole frame takes 4.2.
 
 | `Resolution` | `RelightEvery = 1` | `2` | `4` |
 | --- | --- | --- | --- |
+| `135` | 0.6 | 0.4 | 0.3 |
 | `270` | 1.0 | 0.6 | 0.4 |
 | `540` | 2.9 | 1.6 | 0.9 |
 | `1080` | 8.4 | 4.3 | 2.4 |
 
-On the surface with the sun up, `270` adds 1.1. Zoomed in, all of these get lower,
+On the surface with the sun up, `135` adds 0.8 and `270` adds 1.1. Zoomed in, all of these get lower,
 because less of the world is on the screen.
 
 To see it for yourself, press F7 in the game:

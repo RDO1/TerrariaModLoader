@@ -164,6 +164,8 @@ directions and longer rays:
 | 3 | A 64th | 256 | 5.25 to 21.25 |
 | 4 | A 256th | 1024 | 21.25 to 85.25 |
 
+At 135p, the points are twice as far apart, and every ray is twice as long.
+
 At 540p and 1080p, the points are closer together, and the rays start out shorter with them. So there
 are 6 levels, to get at least as far. With longer rays, there would be gaps between them at the end of a
 level. A torch in such a gap gets missed, which shows as a strip of light that flickers when you jump.
@@ -320,6 +322,8 @@ light up the mountains far behind them. `Relight.hlsl` then puts everything toge
 1. the light of the rays, but never more than 1, or a torch would be one white spot
 2. the daylight, if that is brighter, with the color of the sun or the shade
 3. the light around edges, the sky behind it, and the sunbeams on top
+4. a fine pattern, half a step brighter or darker, before the color gets rounded to one of the 256 steps of a
+   screen. In the dark, only a few steps are left, and each one would show as a ring around a light.
 
 The water in front comes much later, on top of enemies and players. It gets the same light in `DrawWater`.
 

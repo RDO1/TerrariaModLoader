@@ -28,7 +28,7 @@ namespace RayTracedLight
         static readonly int finer = 1080 / Config.Resolution;      // for each point, how many pixels of the sun, across and down
         // How long each level takes compared to the others, so that every frame gets an equal part.
         // The last one is the sun. With more points, the shortest rays are shorter, so it takes one more level to get as far.
-        static readonly float[] costs = Config.Resolution == 270 ? new[] { 1f, 1.2f, 2.2f, 1.5f, 2.2f, 2.5f } : new[] { 1f, 1.1f, 1.3f, 0.8f, 1.7f, 2.2f, 2.5f };
+        static readonly float[] costs = Config.Resolution <= 270 ? new[] { 1f, 1.2f, 2.2f, 1.5f, 2.2f, 2.5f } : new[] { 1f, 1.1f, 1.3f, 0.8f, 1.7f, 2.2f, 2.5f };
         static readonly int Sun = costs.Length - 1;
 
         static readonly RenderTarget2D[] levels = new RenderTarget2D[Sun];
@@ -305,6 +305,8 @@ namespace RayTracedLight
             shader.Parameters["LeastStart"].SetValue(PlaceInLeast(topLeft / 16f));
             shader.Parameters["LeastEnd"].SetValue(PlaceInLeast(bottomRight / 16f));
             shader.Parameters["Brightness"].SetValue(Config.Brightness / 100f);
+            shader.Parameters["Zoom"].SetValue(Main.GameViewMatrix.Zoom.X);
+            shader.Parameters["SmoothFading"].SetValue((float)Config.SmoothFading);
             Sunlight.SetUp(shader, topLeft, bottomRight, waterInFront);
             return shader;
         }

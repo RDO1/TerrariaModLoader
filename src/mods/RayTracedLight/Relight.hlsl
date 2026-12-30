@@ -19,6 +19,8 @@ float AroundSun;       // below 0, there are none right around the sun
 float3 Bleeding;
 float2 SunPlace;       // in the picture that this draws, 0 to 1
 float2 Size, Screen;   // of that picture and of the screen, in pixels of the world
+float Zoom;            // how many pixels of the screen one of the world gets
+float SmoothFading;    // from the settings: 0 = off, 1 = only walls, 2 = blocks too
 float InFront;         // 1 for the water in front, which is drawn on top of everything else
 
 float Most(float3 color)
@@ -75,5 +77,13 @@ float4 Relight(float2 uv : TEXCOORD0) : COLOR0
     // so a tells how much of it can still be seen. Behind the water in front, they are drawn already.
     float far = length(toSun) / Screen.y;
     float beam = Beams.a * inView * sun * (0.3 + 1.2 * exp(-far * 1.6)) * saturate(far * 8 + AroundSun);
-    return lerp(result, float4(Beams.rgb, 1) * lerp(1, world.a, InFront), beam);
+    result = lerp(result, float4(Beams.rgb, 1) * lerp(1, world.a, InFront), beam);
+
+    // The screen has 256 steps from black to white. In the dark, light fades over only a few of them,
+    // and each would show as a ring around the light. So where a color is in between two steps, some
+    // pixels get one and some the other. This is a pattern of numbers from 0 to 1 that looks even.
+    float pattern = frac(52.9829189 * frac(dot(floor(uv * Size * Zoom), float2(0.06711056, 0.00583715))));
+    float needed = day.a > 0.75 ? 2 : 1; // blocks or anything else
+    if (SmoothFading >= needed) result.rgb += (pattern - 0.5) / 255;
+    return result;
 }
