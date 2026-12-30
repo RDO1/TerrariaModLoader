@@ -2,8 +2,8 @@
 
 Pictures and short films of the settings, so that you can compare them without starting the game.
 
-- [FpsUnlocker](#fpsunlocker): [smooth block light](#smooth-block-light), [smooth waves](#smooth-waves),
-  [relighting less often](#relighting-less-often)
+- [FpsUnlocker](#fpsunlocker): [smooth light](#smooth-light), [smooth block light](#smooth-block-light),
+  [smooth waves](#smooth-waves), [relighting less often](#relighting-less-often)
 - [RayTracedLight](#raytracedlight): [normal game or mod](#normal-game-or-mod), [resolution](#resolution),
   [sunbeams](#sunbeams), [sunlight](#sunlight), [light bleeding](#light-bleeding),
   [minimum light](#minimum-light), [smooth fading](#smooth-fading)
@@ -16,6 +16,15 @@ Pictures and short films of the settings, so that you can compare them without s
 ## FpsUnlocker
 
 The settings are in `Mods/FpsUnlocker.cfg`, and the [main README](../../README.md#faster-drawing) explains them.
+
+### Smooth light
+
+`SmoothLight` is about the light of things that move, like a torch in your hand. With `false`, it jumps from block to
+block. The normal game does that too, but works out its light only 15 times a second at 60 FPS, so it jumps further.
+With `true`, the default, the light glides along on every frame. That goes for the normal light, and for
+RayTracedLight. This film runs at 60 FPS:
+
+![Film in four parts: a character runs through a hall with a torch. Above, the normal light without shadows. Below, the ray-traced light with shadows that move. On the left, the light jumps. On the right, it glides.](moving.webp)
 
 ### Smooth block light
 
@@ -50,9 +59,10 @@ The settings are in `Mods/RayTracedLight.cfg`, and the [main README](../../READM
 
 ### Normal game or mod
 
-With the mod, the blocks that hang from the ceiling throw shadows, and those move along with the torch.
+With the mod, below, the blocks that hang from the ceiling throw shadows. How smoothly the light moves is up to
+[`SmoothLight`](#smooth-light) in FpsUnlocker, so compare the two films on the left, or the two on the right.
 
-![Film: a character runs through a hall with a torch. Above, the normal game without shadows. Below, the mod with shadows that move.](moving.webp)
+![Film in four parts: a character runs through a hall with a torch. Above, the normal light without shadows. Below, the ray-traced light with shadows that move. On the left, the light jumps. On the right, it glides.](moving.webp)
 
 ### Resolution
 

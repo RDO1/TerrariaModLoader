@@ -182,7 +182,7 @@ These move smoothly between ticks when `true`, and at 60 FPS when `false`.
 | `SmoothItems` | `true` | Swung items (they follow your hand either way) |
 | `SmoothMovingItems` | `true` | Items in the world: falling, sliding, pulled towards you |
 | `SmoothProjectiles` | `true` | Arrows, spells, minions, hooks, sword slashes, whips |
-| `SmoothLight` | `true` | The light of a torch in your hand, projectiles, enemies and other moving things. In the normal game it jumps from block to block. With RayTracedLight on, this goes for its light and shadows too. Only for Color lighting. |
+| `SmoothLight` | `true` | The light of a torch in your hand, projectiles, enemies and other moving things. In the normal game it jumps from block to block ([film](src/examples/README.md#smooth-light)). With RayTracedLight on, this goes for its light and shadows too. Only for Color lighting. |
 | `SmoothWaves` | `true` | Movement in water that nobody touches. In the normal game it is in blocks, and the surface jumps by whole pixels. Needs Waves Quality on in the game's video settings. |
 | `SmoothDust` | `true` | Sparks, smoke, blood drops and other small particles |
 | `SmoothGore` | `true` | Body chunks, falling leaves, smoke puffs |
@@ -380,7 +380,11 @@ these one by one.
 The normal game spreads light from tile to tile. This mod follows rays from every point on
 the screen instead, for torches, lava, crystals and everything else that glows:
 
-![Film: a character runs through a hall with a torch. Above, the normal game without shadows. Below, the mod with shadows that move.](src/examples/moving.webp)
+![Film in four parts: a character runs through a hall with a torch. Above, the normal light without shadows. Below, the ray-traced light with shadows that move. On the left, the light jumps. On the right, it glides.](src/examples/moving.webp)
+
+**Above** is the normal light, and **below** that of this mod. On the left, the light jumps, like in the
+normal game. On the right, it glides. That is up to `SmoothLight` in [FpsUnlocker](#fpsunlocker), not to
+this mod.
 
 By day, trees and hills throw shadows, with sunbeams in between. This is the `Sunbeams` setting:
 
@@ -393,7 +397,6 @@ More pictures: [every setting](src/examples/README.md#raytracedlight), such as t
 | Shape of the light | A diamond around each torch | Round |
 | Shadows | Light creeps around every corner | Real shadows behind blocks, softer further away |
 | Color | Each light has one | Light also takes over the color of the blocks and walls it bounces off |
-| Moving lights | Jump from tile to tile | Stay with players, enemies, projectiles and dropped items on every frame (needs FpsUnlocker) |
 | Sunlight | The same everywhere outside | Trees and hills throw shadows that follow the sun, with sunbeams in between |
 | Torches by day | Can't be seen | Can't be seen in the sun, but light up the shade of trees and hills |
 | Low sun | A golden edge on leaves | Shines around the edges of everything |
@@ -420,7 +423,7 @@ More pictures: [every setting](src/examples/README.md#raytracedlight), such as t
 The settings are in `Mods/RayTracedLight.cfg` in the game folder. Restart the game after
 editing it, or [change them in the game](#changing-settings-in-the-game) with F6. How smoothly the
 light moves is up to [FpsUnlocker](#fpsunlocker), with `SmoothLight` and `RelightEvery` in
-`Mods/FpsUnlocker.cfg`.
+`Mods/FpsUnlocker.cfg`. Without that mod, the light glides too, 60 times a second.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
