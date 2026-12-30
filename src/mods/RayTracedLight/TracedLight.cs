@@ -23,16 +23,17 @@ namespace RayTracedLight
 {
     static class TracedLight
     {
-        static readonly int finer = (int)Math.Round(1080f / Config.Resolution); // for each point, how many pixels of the sun, across and down
-        static readonly float spacing = finer / 16f;                            // between two points, in tiles
-        static readonly float shortest = Math.Min(spacing, 0.5f);               // rays, in tiles. Longer ones would miss torches far away
-        static readonly float margin = Math.Max(8f, spacing * 16f);             // how many tiles the points go on outside the screen, at least as far as they jump
+        static int resolution; // the setting that these are for
+        static int finer; // for each point, how many pixels of the sun, across and down
+        static float spacing; // between two points, in tiles
+        static float shortest; // rays, in tiles. Longer ones would miss torches far away
+        static float margin; // how many tiles the points go on outside the screen, at least as far as they jump
         // How long each level takes compared to the others, so that every frame gets an equal part.
         // The last one is the sun. With more points, the shortest rays are shorter, so it takes one more level to get as far.
-        static readonly float[] costs = Config.Resolution <= 270 ? new[] { 1f, 1.2f, 2.2f, 1.5f, 2.2f, 2.5f } : new[] { 1f, 1.1f, 1.3f, 0.8f, 1.7f, 2.2f, 2.5f };
-        static readonly int Sun = costs.Length - 1;
+        static float[] costs;
+        static int Sun { get { return costs.Length - 1; } }
 
-        static readonly RenderTarget2D[] levels = new RenderTarget2D[Sun];
+        static RenderTarget2D[] levels = new RenderTarget2D[0];
         static RenderTarget2D tiles, sun;
         static RenderTarget2D light, sunlight; // the finished pictures. The second one is only the sun, and finer
         static Vector2 lightStart, lightSize; // the place of its first point, in tiles, and how many points it has now
@@ -47,7 +48,7 @@ namespace RayTracedLight
         // This round.
         static Vector2 start, view, largest; // in tiles: the place of the first point, what is on the screen, and that at normal zoom
         static Vector2 sunPlace;
-        static int part;
+        static int part, parts;
 
         // Without this, the world has to be drawn with the light of the normal game.
         public static bool Ready
@@ -84,7 +85,7 @@ namespace RayTracedLight
         static void Update()
         {
             Vector2 atNormalZoom = new Vector2(Main.screenWidth, Main.screenHeight) / Main.ForcedMinimumZoom / 16f;
-            if (atNormalZoom != largest || light.IsContentLost) MakePictures(atNormalZoom);
+            if (atNormalZoom != largest || resolution != Config.Resolution || light.IsContentLost) MakePictures(atNormalZoom);
             if (tileVersion != TileLights.Version)
             {
                 tileVersion = TileLights.Version;
@@ -103,10 +104,10 @@ namespace RayTracedLight
 
             if (part == 0)
             {
+                parts = everything ? 1 : Config.RelightEvery;
                 view = newView;
                 StartRound(middle - view / 2f - new Vector2(margin));
             }
-            int parts = everything ? 1 : Config.RelightEvery;
             FollowRays(part / (float)parts, (part + 1) / (float)parts);
             if (++part >= parts) FinishRound();
 
@@ -241,6 +242,17 @@ namespace RayTracedLight
         static void MakePictures(Vector2 atNormalZoom)
         {
             view = largest = atNormalZoom;
+            if (resolution != Config.Resolution)
+            {
+                resolution = Config.Resolution;
+                finer = (int)Math.Round(1080f / resolution);
+                spacing = finer / 16f;
+                shortest = Math.Min(spacing, 0.5f);
+                margin = Math.Max(8f, spacing * 16f);
+                costs = resolution <= 270 ? new[] { 1f, 1.2f, 2.2f, 1.5f, 2.2f, 2.5f } : new[] { 1f, 1.1f, 1.3f, 0.8f, 1.7f, 2.2f, 2.5f };
+                foreach (RenderTarget2D level in levels) level.Dispose();
+                levels = new RenderTarget2D[Sun];
+            }
             for (int level = 0; level < levels.Length; level++) Replace(ref levels[level], Points(level) * (2 << level));
             Replace(ref sun, Points(0), SurfaceFormat.HalfSingle);
             Replace(ref light, Points(0));

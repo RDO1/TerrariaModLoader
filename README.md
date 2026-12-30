@@ -101,8 +101,25 @@ so far (December 2026). The normal game, and a server you start with Host & Play
 | `net10/` | Harmony 2.4.2, and links to libraries of the game and your system |
 | `Mods/` | The mods and their settings |
 
+## Changing settings in the game
+
+Press F6 in a world or on the title screen, or click "Mods" in the bottom right corner. In a world, that
+button is next to the game's own Settings button, which shows while your inventory is open.
+
+| | |
+| --- | --- |
+| Description | Point at a setting to see what it does. |
+| Sliders | They stop at each possible value. For `FpsCap`, you can also click the number and type another one. |
+| When it works | At once. `PreloadPictures` and `PreloadBackgrounds` work from the next time you enter a world. |
+| Whole mods | The switches at the end of the list work after a restart of the game. |
+| Saving | Changes go into the files in `Mods/` when you close the menu, so you can still edit those yourself. |
+
+- In singleplayer, the game pauses while the menu is open.
+- With a controller, the "Mods" buttons don't show.
+
 ## Turning mods on and off
 
+You can do this [in the game](#changing-settings-in-the-game), or in a file.
 `Mods/TerrariaModLoader.cfg` in the game folder has a line for each mod:
 
 ```
@@ -140,7 +157,8 @@ the game stays at 60 FPS like vanilla.
 ### Settings
 
 The settings are in `Mods/FpsUnlocker.cfg` in the game folder. The mod writes this file on
-the first launch, and keeps the values you change. Restart the game after editing it.
+the first launch, and keeps the values you change. Restart the game after editing it, or
+[change them in the game](#changing-settings-in-the-game) with F6.
 
 **Want to know how it works?** [How the rendering patches work](src/mods/FpsUnlocker/Patches/Rendering/README.md)
 explains each setting under *Steadier frame rate* and *Faster drawing*: what the normal game
@@ -400,8 +418,9 @@ More pictures: [every setting](src/examples/README.md#raytracedlight), such as t
 ### Settings
 
 The settings are in `Mods/RayTracedLight.cfg` in the game folder. Restart the game after
-editing it. How smoothly the light moves is up to [FpsUnlocker](#fpsunlocker), with `SmoothLight` and
-`RelightEvery` in `Mods/FpsUnlocker.cfg`.
+editing it, or [change them in the game](#changing-settings-in-the-game) with F6. How smoothly the
+light moves is up to [FpsUnlocker](#fpsunlocker), with `SmoothLight` and `RelightEvery` in
+`Mods/FpsUnlocker.cfg`.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -513,8 +532,9 @@ Creates a new world in less time. The same seed still makes the same world, down
   (1.4.6.2) after each of the 106 steps. All were the same. After a game update that changes world
   creation, a seed could give a slightly different world than without the mod.
 
-The setting is in `Mods/FastWorldGen.cfg` in the game folder. The mod writes this file the first time
-you reach the title screen. Restart the game after editing it.
+The setting is in `Mods/FastWorldGen.cfg` in the game folder. The mod writes this file on the
+first launch. Restart the game after editing it, or [change it in the game](#changing-settings-in-the-game)
+with F6.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -602,7 +622,7 @@ The loader has a few things that mods can use:
 | Name | What it does |
 | --- | --- |
 | `Loader.Log(...)` | Writes a line to `TerrariaModLoader.log` |
-| `Settings.Read(...)`, `Settings.Write(...)` | Reads and rewrites the settings file of the mod. `src/loader/Settings.cs` explains how to use them. |
+| `Settings.Read(...)`, `Settings.Write(...)` | Reads and rewrites the settings file of the mod. `src/loader/Settings.cs` explains how to use them. They then show up in the menu on F6 by themselves. |
 | `Loader.Embedded(...)` | Gets a compiled shader (`.fxb`) that is inside the mod's DLL |
 | `CardClock` | Times how long the graphics card works on something |
 | `ExactLights` | Where the light of a held torch, projectiles, enemies and other moving things really is, between two ticks too |
@@ -618,6 +638,7 @@ Without such a change, you don't need it.
 | `src/loader/Loader.cs` | The loader |
 | `src/loader/ModSwitches.cs` | Turns mods on and off |
 | `src/loader/Settings.cs` | The settings files of the mods |
+| `src/loader/SettingsMenu.cs` | The menu on F6, to change the settings in the game |
 | `src/loader/CardClock.cs` | How long the graphics card works on something |
 | `src/loader/ExactLights.cs` | Where moving lights really are, for FpsUnlocker and RayTracedLight |
 | `src/loader/Net10.cs` | Makes the game run on .NET 10 |

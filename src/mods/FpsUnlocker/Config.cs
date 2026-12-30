@@ -10,10 +10,11 @@ namespace FpsUnlocker
     static class Config
     {
 #pragma warning disable 649 // the compiler can't see that Settings.Read gives these their values
-        public static int FpsCap, RedrawRate, RelightEvery;
-        public static float SnapDistance;
-        public static string CraftingSpeed;
-        public static int CraftingSteps; // the same as a number: steps per tick, or 0 for Unlocked
+        [Range(60, 500, 1, true)] public static int FpsCap;
+        [Range(15, 240, 5, true)] public static int RedrawRate;
+        [Choices(1, 2, 4)] public static int RelightEvery;
+        [Range(16, 800, 16)] public static float SnapDistance;
+        [Choices("Unlocked", "Vanilla", "2x", "3x", "4x")] public static string CraftingSpeed;
         public static bool SmoothMovement, SmoothCursor, SmoothNPCs, SmoothItems, SmoothDust, SmoothGore,
             SmoothProjectiles, SmoothLight, SmoothWaves, SmoothSunMoon, SmoothLogo, SmoothStars, SmoothMovingItems, SmoothCraftingScroll;
         public static bool FixCraftingScroll, FixAnimationSpeed;
@@ -25,8 +26,11 @@ namespace FpsUnlocker
 
         static readonly string[] craftingSpeeds = { "Unlocked", "Vanilla", "2x", "3x", "4x" };
 
+        // The same as a number: steps per tick, or 0 for Unlocked.
+        public static int CraftingSteps { get { return Array.IndexOf(craftingSpeeds, CraftingSpeed); } }
+
         const string Text =
-@"# FpsUnlocker settings. Restart the game after editing.
+@"# FpsUnlocker settings. Restart the game after editing, or press F6 in the game.
 # The unlock only applies with the in-game Frame Skip option set to Off.
 # To turn the whole mod off, use TerrariaModLoader.cfg.
 
@@ -99,6 +103,7 @@ FixCraftingScroll = true
 
 # How fast holding the mouse button crafts, buys from shops, splits stacks,
 # duplicates items (Journey mode) and claims banners.
+#
 #   Vanilla       the normal speed
 #   2x, 3x, 4x    as fast as the game would do it at 120, 180 or 240 FPS, but
 #                 the same at any FPS
@@ -106,6 +111,7 @@ FixCraftingScroll = true
 CraftingSpeed = Vanilla
 
 # Keep animations that speed up with the frame rate at their 60 FPS speed.
+#
 # So far: the flames of torches and of furniture such as candles and lamps,
 # the light of campfires and fireplaces, smoke, sparks and drips from furniture,
 # the sun above a Lihzahrd Altar,
@@ -127,10 +133,11 @@ FixAnimationSpeed = true
 
 # How many times a second the game relights and redraws the walls, tiles and
 # water around you. Fewer redraws mean a higher and steadier frame rate, but
-# blocks you place or break show up a little later, and so does moving light
-# with SmoothLight = false. The game itself does 15 at 60 FPS. Values from 1 to
-# 14 are raised to 15. 0 = once every 4 drawn frames, like vanilla. Only for
-# Color lighting.
+# blocks you place or break show up a little later.
+#
+# Moving light does so too with SmoothLight = false. The game itself does 15 at
+# 60 FPS. Values from 1 to 14 are raised to 15. 0 = once every 4 drawn frames,
+# like vanilla. Only for Color lighting.
 RedrawRate = 30
 
 # While RayTracedLight is on: redo its light on every frame (1), every 2nd
@@ -217,9 +224,7 @@ PreloadBackgrounds = true
             FpsCap = AtLeast(60, FpsCap);
             RedrawRate = AtLeast(15, RedrawRate);
             RelightEvery = RelightEvery >= 4 ? 4 : RelightEvery >= 2 ? 2 : 1;
-            CraftingSteps = Array.FindIndex(craftingSpeeds, name => name.Equals(CraftingSpeed, StringComparison.OrdinalIgnoreCase));
-            if (CraftingSteps < 0) CraftingSteps = 1;
-            CraftingSpeed = craftingSpeeds[CraftingSteps];
+            CraftingSpeed = Array.Find(craftingSpeeds, name => name.Equals(CraftingSpeed, StringComparison.OrdinalIgnoreCase)) ?? "Vanilla";
             Settings.Write(typeof(Config), Text);
         }
 

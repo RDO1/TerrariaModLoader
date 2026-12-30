@@ -55,13 +55,13 @@ namespace FpsUnlocker
             static bool Prepare()
             {
                 ExactLights.FpsUnlocked = true;
-                ExactLights.Smooth = Config.SmoothLight;
-                if (Config.SmoothLight) ExactLights.Start();
+                ExactLights.Start();
                 return true;
             }
 
             static void Prefix()
             {
+                ExactLights.Smooth = Config.SmoothLight;
                 On = Config.SmoothLight && !rayTraced && FpsManager.Unlocked && Lighting.UsingNewLighting
                     && !Main.drawToScreen && !Main.gameMenu && !CaptureManager.Instance.IsCapturing;
                 if (On || still == null) return;

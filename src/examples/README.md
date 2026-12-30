@@ -1,6 +1,6 @@
 # What the settings look like
 
-Pictures and short films of the settings, so that you don't have to restart the game to compare them.
+Pictures and short films of the settings, so that you can compare them without starting the game.
 
 - [FpsUnlocker](#fpsunlocker): [smooth block light](#smooth-block-light), [smooth waves](#smooth-waves),
   [relighting less often](#relighting-less-often)

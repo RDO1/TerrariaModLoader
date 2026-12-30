@@ -68,6 +68,13 @@ namespace TerrariaModLoader
             lock (LogFile) LogFile.WriteLine(line);
         }
 
+        // Runs the Harmony patches inside a class of this loader.
+        public static void Patch(Type type)
+        {
+            var harmony = new Harmony("terrariamodloader." + type.Name);
+            foreach (Type patch in type.GetNestedTypes(BindingFlags.NonPublic)) harmony.CreateClassProcessor(patch).Patch();
+        }
+
         // A file that build.sh has put in the DLL of the mod that asks for it, like its .fxb files.
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static byte[] Embedded(string name)
@@ -108,6 +115,8 @@ namespace TerrariaModLoader
                     Assembly mod = Assembly.LoadFrom(path);
                     new Harmony("terrariamodloader." + name).PatchAll(mod);
                     Mods.Add(mod);
+                    Type config = mod.GetType(name + ".Config"); // reads its settings now, so the menu knows them all
+                    if (config != null) RuntimeHelpers.RunClassConstructor(config.TypeHandle);
                     Log("Loaded mod " + name);
                 }
                 catch (Exception e)
@@ -115,6 +124,8 @@ namespace TerrariaModLoader
                     Log("Mod " + name + " failed to load:\n" + e);
                 }
             }
+            ModSwitches.AddToMenu();
+            Patch(typeof(SettingsMenu));
         }
 
         static Assembly Resolve(object sender, ResolveEventArgs args)

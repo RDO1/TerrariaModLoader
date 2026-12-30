@@ -12,7 +12,7 @@ namespace FastWorldGen
 #pragma warning restore 649
 
         const string Text =
-@"# FastWorldGen settings. Restart the game after editing.
+@"# FastWorldGen settings. Restart the game after editing, or press F6 in the game.
 # To turn the whole mod off, use TerrariaModLoader.cfg.
 
 # The falling star minigame while a Zenith seed world is created. true = faster world

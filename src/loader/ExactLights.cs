@@ -82,7 +82,7 @@ namespace TerrariaModLoader
         // A mod that uses these lights calls this once.
         public static void Start()
         {
-            if (!started) new Harmony("terrariamodloader.lights").PatchAll(typeof(ExactLights).Assembly);
+            if (!started) Loader.Patch(typeof(ExactLights));
             started = true;
         }
 

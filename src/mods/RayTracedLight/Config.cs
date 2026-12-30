@@ -3,6 +3,7 @@
 
 using System;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using TerrariaModLoader;
 
@@ -10,14 +11,20 @@ namespace RayTracedLight
 {
     static class Config
     {
-        public static int Resolution, MinimumLight, Brightness, Sunlight, Sunbeams, LightBleeding, SmoothFading;
+        [Choices(68, 135, 270, 540, 1080)] public static int Resolution;
+        [Range(0, 100, 5)] public static int MinimumLight;
+        [Range(10, 300, 5)] public static int Brightness;
+        [Range(0, 200, 5)] public static int Sunlight, LightBleeding;
+        [Range(0, 300, 5)] public static int Sunbeams;
+        [Choices(0, 1, 2)] public static int SmoothFading;
         public static bool SeparateDrawChart = false;
 
         // FpsUnlocker.cfg has the settings for what changes from frame to frame: this one, and SmoothLight.
-        public static readonly int RelightEvery = OfFpsUnlocker("RelightEvery", 1);
+        public static int RelightEvery { get { return relightEvery == null ? 1 : (int)relightEvery.GetValue(null); } }
+        static readonly FieldInfo relightEvery = AccessTools.Field(AccessTools.TypeByName("FpsUnlocker.Config"), "RelightEvery");
 
         const string Text =
-@"# RayTracedLight settings. Restart the game after editing.
+@"# RayTracedLight settings. Restart the game after editing, or press F6 in the game.
 # To turn the whole mod off, use TerrariaModLoader.cfg.
 # FpsUnlocker.cfg has the settings for how smoothly the light moves: SmoothLight
 # and RelightEvery.
@@ -62,13 +69,6 @@ SeparateDrawChart = false
             LightBleeding = Limit(LightBleeding, 0, 200);
             SmoothFading = Limit(SmoothFading, 0, 2);
             Settings.Write(typeof(Config), Text);
-        }
-
-        // A setting of the FPS unlocker, or a normal value if that mod isn't there.
-        static T OfFpsUnlocker<T>(string name, T normal)
-        {
-            Type unlocker = AccessTools.TypeByName("FpsUnlocker.Config");
-            return unlocker == null ? normal : (T)AccessTools.Field(unlocker, name).GetValue(null);
         }
 
         static int Nearest(int number, params int[] possible)
