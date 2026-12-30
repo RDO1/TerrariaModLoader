@@ -15,6 +15,8 @@ It is six small mods, and the loader that starts the game with them:
 - [TreetopFix](#treetopfix) fixes a small drawing bug of the normal game.
 - [LoadingScreenFix](#loadingscreenfix) fixes how the first loading screen of the normal game fades in.
 
+**[See what the settings look like](src/examples/README.md)**, in pictures and short films.
+
 | Good to know | |
 | --- | --- |
 | Linux only | There is no Windows or Mac version. |
@@ -238,6 +240,12 @@ What `FixAnimationSpeed` covers:
 | `FastInventory` | `true` | Opens and draws the inventory with less work. |
 | `FastTimingTable` | `true` | Makes the F7 table of timings cost less, and nothing while it's closed. |
 
+#### Smooth block light
+
+`SmoothBlockLight` blends the light on walls and blocks, which gets darker in steps in the normal game:
+
+![A torch in a cave: on the left the light in the rock gets darker in square steps, on the right it is smooth](src/examples/smooth-block-light.webp)
+
 ### Source files
 
 Everything is in [`src/mods/FpsUnlocker/`](src/mods/FpsUnlocker/). Click a folder to see
@@ -346,6 +354,14 @@ these one by one.
 
 The normal game spreads light from tile to tile. This mod follows rays from every point on
 the screen instead, for torches, lava, crystals and everything else that glows:
+
+![Film: a character runs through a hall with a torch. Above, the normal game without shadows. Below, the mod with shadows that move.](src/examples/moving.webp)
+
+By day, trees and hills throw shadows, with sunbeams in between. This is the `Sunbeams` setting:
+
+![Trees and a hill by day with Sunbeams at 0, 100 and 300](src/examples/sunbeams.webp)
+
+More pictures: [every setting](src/examples/README.md#raytracedlight), such as the resolutions and `RelightEvery`.
 
 | | Normal game | With the mod |
 | --- | --- | --- |
@@ -598,6 +614,7 @@ Without such a change, you don't need it.
 | `src/loader/StandIns.cs` | Parts of .NET Framework that .NET 10 no longer has |
 | `src/net10/` | Start script and settings for .NET 10 |
 | `src/mods/<Name>/` | Mod source, one folder per mod |
+| `src/examples/` | Pictures and films of what the settings look like |
 | `deps/0Harmony.dll` | Harmony, build that mcs can compile with |
 | `deps/net10/0Harmony.dll` | Harmony, build that the game runs with |
 | `deps/LICENSES.txt` | Licences of Harmony and what is inside it |
