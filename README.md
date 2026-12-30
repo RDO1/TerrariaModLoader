@@ -403,7 +403,7 @@ a torch. At 240 FPS, a whole frame takes 4.2.
 | `135` | 0.6 | 0.4 | 0.3 |
 | `270` | 1.0 | 0.6 | 0.4 |
 | `540` | 2.9 | 1.6 | 0.9 |
-| `1080` | 8.4 | 4.3 | 2.4 |
+| `1080` | 8.5 | 4.3 | 2.4 |
 
 On the surface with the sun up, `135` adds 0.8 and `270` adds 1.1. Zoomed in, all of these get lower,
 because less of the world is on the screen.

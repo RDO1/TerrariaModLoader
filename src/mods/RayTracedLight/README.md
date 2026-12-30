@@ -175,8 +175,12 @@ over what level 4 has found there. This method is called *radiance cascades*.
 
 The level above has no point exactly where a ray ends. So on levels 0 to 2, each ray is followed 4
 times, to the 4 points closest to its end. From level 3 on, that would take the longest by far, so those rays are
-followed only once, and take the average of those 4 points. They are so long that you hardly see the difference: at
-most, the edge of a shadow far from a torch is a tiny bit brighter or darker.
+followed only once, and take the average of those 4 points.
+
+But then a ray doesn't end exactly where the next ones start. A torch right there gets missed by some rays and
+found twice by others. If all rays had the same length, that would show as a ring around the torch. So from level 3
+on, rays next to each other have different lengths, and the ring becomes a few rings that are too faint to see. At
+540p there are 4 lengths: the rays of level 3 end after 9.1, 10.1, 11.1 or 12.1 tiles.
 
 | Name | What it is |
 | --- | --- |
@@ -184,6 +188,8 @@ most, the edge of a shadow far from a torch is a tiny bit brighter or darker.
 | `Points` | How many points a level has. When you zoom in, less of the world is on the screen, so there are fewer. |
 | `StartRound` | Places the points. They stay in place in the world, or the light would flicker when you walk. |
 | `Beyond` | Reads the level above |
+| `Later` | How much later or earlier than usual a ray ends |
+| `Lengths` | How many different lengths there are, about as many as there are rays that hit a torch at the end of a level |
 
 ### From tile to tile
 

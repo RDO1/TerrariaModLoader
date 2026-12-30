@@ -177,6 +177,7 @@ namespace RayTracedLight
             shader.Parameters["RayStart"].SetValue(spacing * (longer - 1f) / 3f); // the shortest rays go to the next point
             shader.Parameters["RayEnd"].SetValue(spacing * (longer * 4f - 1f) / 3f);
             shader.Parameters["Farthest"].SetValue(farthest ? 1f : 0f);
+            shader.Parameters["Lengths"].SetValue(0.5f / spacing); // about as many as there are rays that hit a torch at the end of a level
             Shaders.Run(shader, levels[level], pixels, tiles, above);
         }
 

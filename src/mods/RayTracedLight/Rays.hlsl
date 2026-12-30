@@ -217,6 +217,7 @@ float2 AboveSize;           // of the picture, in pixels
 float Side;                 // how many blocks of directions are in a row
 float RayStart, RayEnd;     // how far from the point, in tiles
 float Farthest;             // 1 for the last level
+float Lengths;              // how many different lengths the rays of a level have, from level 3 on
 
 // Follows one ray. Returns the light it finds, and in a the part of the light that would get
 // through from beyond its end.
@@ -252,6 +253,12 @@ float3 Beyond(float direction, float2 place)
     return light / 4;
 }
 
+// How much later than usual the ray in this direction ends, from -1 to 1, see Rays.
+float Later(float direction)
+{
+    return (direction * 3 % Lengths + 0.5) / Lengths * 2 - 1;
+}
+
 float4 Rays(float2 uv : TEXCOORD0) : COLOR0
 {
     float2 pixel = floor(PartStart + uv * PartSize);
@@ -260,18 +267,24 @@ float4 Rays(float2 uv : TEXCOORD0) : COLOR0
     float direction = block.y * Side + block.x;
     float angle = (direction + 0.5) * 6.2831853 / (Side * Side);
     float2 way = float2(cos(angle), sin(angle));
-    float2 start = GridStart + (place - 0.5) * Spacing + way * RayStart;
-    if (Farthest > 0.5) return float4(Follow(start, way, RayEnd - RayStart).rgb, 1);
+    float from = RayStart;
+
+    // From level 4 on, start where the rays of the level below end. That has 1 ray for each 4 of these.
+    if (Side > 16) from += Later(floor(direction / 4)) * Spacing;
+    float2 start = GridStart + (place - 0.5) * Spacing + way * from;
+    if (Farthest > 0.5) return float4(Follow(start, way, RayEnd - from).rgb, 1);
 
     // The level above has no point at this place, so go to the 4 around it. The closer
     // one is, the more it counts.
     float2 between = (place - 0.5) / 2 + 0.5;
 
-    // From level 3 on, that would take the longest by far. Those rays are so long that it hardly shows
-    // if they don't end exactly at those 4 points, so there, 1 ray does for all of them.
+    // From level 3 on, that would take the longest by far, so there, 1 ray does for all of them. It doesn't
+    // end exactly at those 4 points, so a torch right there gets missed by some rays and found twice by others.
+    // If all rays had the same length, you would see that as a ring around the torch. With different
+    // lengths next to each other, it becomes a few rings that are too faint to see.
     if (Side > 8)
     {
-        float4 ray = Follow(start, way, RayEnd - RayStart);
+        float4 ray = Follow(start, way, RayEnd + Later(direction) * Spacing * 2 - from);
         return float4(ray.rgb + ray.a * Beyond(direction, between), 1);
     }
 
