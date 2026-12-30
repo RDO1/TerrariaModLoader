@@ -105,6 +105,8 @@ CraftingSpeed = Vanilla
 # dropped items (coins, souls, fallen stars), the pulsing, shaking and dodge
 # effects of armor sets, particles from buffs and debuffs (blood, flames, honey)
 # and the color tint of some debuffs (Stinky, Withered Armor),
+# pets and moving equipment in the character menus, equipment on mannequins
+# and hat racks, the characters in the credits,
 # the progress bar of invasions, the text to skip the wait after you died,
 # the blinking cursor in text boxes, holding backspace
 # to delete text, menu text, buttons and hotbar slots growing when you point at

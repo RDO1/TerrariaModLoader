@@ -198,7 +198,8 @@ What `FixAnimationSpeed` covers:
   of the deepest caves, and dropped items such as coins, souls and fallen stars.
 - **Characters:** the pulsing, shaking and dodge effects of armor sets, particles from
   buffs and debuffs (blood, flames, honey), and the color tint of some debuffs (Stinky,
-  Withered Armor).
+  Withered Armor). Pets and moving equipment in the character menus, equipment on
+  mannequins and hat racks, and the characters in the credits.
 - **Text and menus:** the blinking cursor in text boxes, holding backspace, menu
   text, buttons and hotbar slots growing when you point at or pick them, buff icons
   lighting up, the progress bar of invasions and events, and the text to skip the wait
@@ -273,10 +274,11 @@ its files.
 | File | What it slows down |
 | --- | --- |
 | `SunMoonSpeed.cs` | Sun and moon sinking back after you drag them |
-| `MenuBackgroundSpeed.cs` | Title screen background and clouds |
+| `MenuBackgroundSpeed.cs` | Title screen background and clouds. Also keeps the characters in front of it from shaking. |
 | `LogoSpeed.cs` | Terraria logo on the title screen |
 | `FadeSpeed.cs` | Progress bar of invasions, text to skip the wait after you died, and the title screen appearing |
 | `StarSpeed.cs` | Stars on the title screen and in the Zenith seed minigame |
+| `PreviewSpeed.cs` | Pets and moving equipment of the characters in the character menus, equipment on mannequins and hat racks, characters in the credits |
 | `TextBlinkerSpeed.cs` | Blinking cursor in text boxes |
 | `BackspaceSpeed.cs` | Holding backspace in text boxes |
 | `ArmorPulseSpeed.cs` | Armor outlines, shaking and dodge images |
