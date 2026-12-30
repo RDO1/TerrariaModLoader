@@ -405,7 +405,7 @@ editing it. How smoothly the light moves is up to [FpsUnlocker](#fpsunlocker), w
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `Resolution` | `270` | How fine the light is: `135`, `270`, `540` or `1080` points from top to bottom. Higher gives sharper shadows, but takes longer. `135` is the fastest, with much softer shadows. |
+| `Resolution` | `270` | How fine the light is: `68`, `135`, `270`, `540` or `1080` points from top to bottom. Higher gives sharper shadows, but takes longer. `68` is the fastest, with one point for each block and the softest shadows. |
 | `MinimumLight` | `20` | How dark a shadow can get, as a percentage of the normal game's light. `0` = pitch black, `100` = never darker than normal. |
 | `Brightness` | `100` | How bright the new light is, in percent. |
 | `Sunlight` | `100` | Shadows of the sun, and brighter spots where it shines, in percent. `0` = off, up to `200`. |
@@ -422,12 +422,13 @@ a torch. At 240 FPS, a whole frame takes 4.2.
 
 | `Resolution` | `RelightEvery = 1` | `2` | `4` |
 | --- | --- | --- | --- |
+| `68` | 0.4 | 0.3 | 0.3 |
 | `135` | 0.6 | 0.4 | 0.3 |
 | `270` | 1.0 | 0.6 | 0.4 |
 | `540` | 2.9 | 1.6 | 0.9 |
 | `1080` | 8.5 | 4.3 | 2.4 |
 
-On the surface with the sun up, `135` adds 0.8 and `270` adds 1.1. Zoomed in, all of these get lower,
+On the surface with the sun up, `68` adds 0.7, `135` adds 0.8 and `270` adds 1.1. Zoomed in, all of these get lower,
 because less of the world is on the screen.
 
 To see it for yourself, press F7 in the game:

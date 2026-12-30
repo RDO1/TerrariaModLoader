@@ -57,9 +57,9 @@ With the mod, the blocks that hang from the ceiling throw shadows, and those mov
 ### Resolution
 
 Higher gives sharper shadows, but takes longer. How much longer is in a table in the
-[main README](../../README.md#raytracedlight). `270` is the default.
+[main README](../../README.md#raytracedlight). `270` is the default. At `68`, small things hardly throw a shadow.
 
-![The shadows of a row of small blocks above a torch, at 135, 270, 540 and 1080](resolution.webp)
+![The shadows of a row of small blocks above a torch, in the normal game and at 68, 135, 270, 540 and 1080](resolution.webp)
 
 ### Sunbeams
 

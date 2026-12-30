@@ -23,10 +23,10 @@ namespace RayTracedLight
 {
     static class TracedLight
     {
-        const float Margin = 8f; // how many tiles the points go on outside the screen
-
-        static readonly float spacing = 67.5f / Config.Resolution; // between two points, in tiles
-        static readonly int finer = 1080 / Config.Resolution;      // for each point, how many pixels of the sun, across and down
+        static readonly int finer = (int)Math.Round(1080f / Config.Resolution); // for each point, how many pixels of the sun, across and down
+        static readonly float spacing = finer / 16f;                            // between two points, in tiles
+        static readonly float shortest = Math.Min(spacing, 0.5f);               // rays, in tiles. Longer ones would miss torches far away
+        static readonly float margin = Math.Max(8f, spacing * 16f);             // how many tiles the points go on outside the screen, at least as far as they jump
         // How long each level takes compared to the others, so that every frame gets an equal part.
         // The last one is the sun. With more points, the shortest rays are shorter, so it takes one more level to get as far.
         static readonly float[] costs = Config.Resolution <= 270 ? new[] { 1f, 1.2f, 2.2f, 1.5f, 2.2f, 2.5f } : new[] { 1f, 1.1f, 1.3f, 0.8f, 1.7f, 2.2f, 2.5f };
@@ -104,7 +104,7 @@ namespace RayTracedLight
             if (part == 0)
             {
                 view = newView;
-                StartRound(middle - view / 2f - new Vector2(Margin));
+                StartRound(middle - view / 2f - new Vector2(margin));
             }
             int parts = everything ? 1 : Config.RelightEvery;
             FollowRays(part / (float)parts, (part + 1) / (float)parts);
@@ -182,10 +182,10 @@ namespace RayTracedLight
             shader.Parameters["AbovePoints"].SetValue(Points(level + 1));
             shader.Parameters["AboveSize"].SetValue(farthest ? Vector2.One : above.Bounds.Size());
             shader.Parameters["Side"].SetValue((float)(2 << level));
-            shader.Parameters["RayStart"].SetValue(spacing * (longer - 1f) / 3f); // the shortest rays go to the next point
-            shader.Parameters["RayEnd"].SetValue(spacing * (longer * 4f - 1f) / 3f);
+            shader.Parameters["RayStart"].SetValue(shortest * (longer - 1f) / 3f);
+            shader.Parameters["RayEnd"].SetValue(shortest * (longer * 4f - 1f) / 3f);
             shader.Parameters["Farthest"].SetValue(farthest ? 1f : 0f);
-            shader.Parameters["Lengths"].SetValue(0.5f / spacing); // about as many as there are rays that hit a torch at the end of a level
+            shader.Parameters["Lengths"].SetValue(0.5f / shortest); // about as many as there are rays that hit a torch at the end of a level
             Shaders.Run(shader, levels[level], pixels, tiles, above);
         }
 
@@ -233,7 +233,7 @@ namespace RayTracedLight
         // How many points a level has, across and down.
         static Vector2 Points(int level)
         {
-            Vector2 points = (view + new Vector2(Margin * 2f)) / (spacing * (1 << level));
+            Vector2 points = (view + new Vector2(margin * 2f)) / (spacing * (1 << level));
             return new Vector2((float)Math.Ceiling(points.X - 0.001f) + 2f, (float)Math.Ceiling(points.Y - 0.001f) + 2f);
         }
 

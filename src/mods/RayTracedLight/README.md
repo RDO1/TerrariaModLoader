@@ -170,7 +170,8 @@ directions and longer rays:
 | 3 | A 64th | 256 | 5.25 to 21.25 |
 | 4 | A 256th | 1024 | 21.25 to 85.25 |
 
-At 135p, the points are twice as far apart, and every ray is twice as long.
+At 135p, the points are twice as far apart, and every ray is twice as long. At 68p, there is only one point for
+each block, but the rays stay as long as at 135p. With longer ones, a torch could get lost in a gap between them.
 
 At 540p and 1080p, the points are closer together, and the rays start out shorter with them. So there
 are 6 levels, to get at least as far. With longer rays, there would be gaps between them at the end of a

@@ -22,8 +22,8 @@ namespace RayTracedLight
 # FpsUnlocker.cfg has the settings for how smoothly the light moves: SmoothLight
 # and RelightEvery.
 
-# How fine the light is: 135, 270, 540 or 1080 points from top to bottom.
-# Higher gives sharper shadows, but takes longer. 135 is the fastest.
+# How fine the light is: 68, 135, 270, 540 or 1080 points from top to bottom.
+# Higher gives sharper shadows, but takes longer. 68 is the fastest.
 Resolution = 270
 
 # How dark a shadow can get, as a percentage of the normal game's light.
@@ -54,7 +54,7 @@ SeparateDrawChart = false
         static Config()
         {
             Settings.Read(typeof(Config), Text);
-            Resolution = Nearest(Resolution, 135, 270, 540, 1080);
+            Resolution = Nearest(Resolution, 68, 135, 270, 540, 1080);
             MinimumLight = Limit(MinimumLight, 0, 100);
             Brightness = Limit(Brightness, 10, 300);
             Sunlight = Limit(Sunlight, 0, 200);
