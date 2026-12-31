@@ -242,8 +242,8 @@ What `FixAnimationSpeed` covers:
 | `OneFrameAtATime` | `false` | `true` = the graphics card finishes each frame before the game starts on the next one. The frames reach the screen at more even moments and your input sooner, but the FPS gets a lot lower. Only works with `BalanceFrames`. |
 | `PrepareNewAreas` | `true` | Gets the parts of the world you are heading to ready in advance, a bit per frame. Also loads the pictures of the blocks and walls there. |
 | `EarlyCleanup` | `true` | Cleans up memory between frames, instead of in the middle of one. |
-| `PreloadPictures` | `true` | Loads the pictures of your items, the items in the world's chests and large bosses when you enter a world, so they don't stop the game later. Uses about 20 MB of video memory early in a world, up to about 110 MB after Golem. |
-| `PreloadBackgrounds` | `true` | Loads the backgrounds of this world's biomes when you enter it, so the first visit to a biome doesn't stop the game. Uses about 95 to 170 MB of video memory. |
+| `PreloadPictures` | `true` | Loads the pictures of your items, the items in the world's chests and large bosses when you enter a world, so they don't stop the game later. Uses about 20 MB of video memory early in a world, up to about 110 MB after Golem. Also reads the files of all other pictures once, so the game doesn't have to wait for a sleeping SSD the first time you see something. |
+| `PreloadBackgrounds` | `true` | Loads the backgrounds of this world's biomes and underworld when you enter it, so the first visit doesn't stop the game. Uses about 120 to 215 MB of video memory. |
 
 #### Faster drawing
 
@@ -346,6 +346,7 @@ these one by one.
 | `CardTime.cs` | How long the graphics card works on each frame ("GPU Draw" in the F7 chart) |
 | `NewAreas.cs` | Gets the parts of the world you are heading to ready in advance, and the pictures of their blocks and walls |
 | `MemoryCleanup.cs` | Cleans up memory between frames instead of in the middle of one |
+| `PictureFiles.cs` | Reads the files of all pictures once, so that Linux keeps them in free memory |
 | `PreloadPictures.cs` | Loads the pictures you are likely to need when you enter a world, and the backgrounds of its biomes |
 | `CaveBackground.cs` | Background of the caves drawn in far fewer pieces |
 | `SolidTiles.cs` | Solid blocks drawn in far fewer pieces |

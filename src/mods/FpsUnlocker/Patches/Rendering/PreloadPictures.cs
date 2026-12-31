@@ -9,7 +9,8 @@
 // that can appear in this world so far. The rest is left to the game, to save video memory.
 //
 // The same goes for what is behind the world on the surface. Each biome has 2 or 3 large
-// pictures there, which take about 3 to 6 ms each, and some 20. This loads the ones of this world.
+// pictures there, which take about 3 to 6 ms each, and some 20. This loads the ones of this world,
+// and the 5 of the underworld, which the game loads all in one frame.
 //
 // It does the same for the chat and the sky. The first message, such as a boss that has
 // awoken, takes about 2 ms longer than the next ones, and picking the first bird or
@@ -17,12 +18,15 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
+using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent.Ambience;
 using Terraria.GameContent.UI.Chat;
 using Terraria.ID;
+using Terraria.Initializers;
 using TerrariaModLoader;
 
 namespace FpsUnlocker
@@ -34,8 +38,11 @@ namespace FpsUnlocker
         {
             if (Main.dedServ || playerIndex != Main.myPlayer) return;
             if (Config.PreloadBackgrounds)
+            {
                 foreach (int[] biome in Backgrounds())
                     foreach (int picture in biome) Main.instance.LoadBackground(picture); // -1 is no picture
+                foreach (int picture in Main.underworldBG) LoadUnderworld(picture);
+            }
             if (!Config.PreloadPictures) return;
             try
             {
@@ -58,6 +65,14 @@ namespace FpsUnlocker
             {
                 Loader.Log("FpsUnlocker: stopped preloading: " + e.Message);
             }
+        }
+
+        // The game has no method of its own for these. LoadAsset is the one it uses for all pictures, 1 is "now".
+        static readonly MethodInfo load = AccessTools.Method(typeof(AssetInitializer), "LoadAsset", null, new[] { typeof(Texture2D) });
+
+        static void LoadUnderworld(int picture)
+        {
+            load.Invoke(null, new object[] { "Images/Backgrounds/Underworld " + picture, 1 });
         }
 
         static void LoadPlayer(Player player)

@@ -251,6 +251,30 @@ namespace TerrariaModLoader
             UILinkPointNavigator.Shortcuts.BackButtonCommand = 7; // calls HandleBackButtonUsage
         }
 
+        // Makes the page once on the loading screen, and compiles the code of its parts. .NET would do that
+        // when you open it for the first time, which made one frame of up to 20 ms.
+        [HarmonyPatch(typeof(Player.Hooks), "EnterWorld")]
+        static class MakeEarly
+        {
+            static bool done;
+
+            static void Postfix(int playerIndex)
+            {
+                if (done || Main.dedServ || playerIndex != Main.myPlayer) return;
+                done = true;
+                try
+                {
+                    var page = new SettingsMenu();
+                    page.Activate();
+                    page.ExecuteRecursively(part => Net10.Compile(part.GetType()));
+                }
+                catch (Exception e)
+                {
+                    Loader.Log("Couldn't make the settings page early: " + e.Message);
+                }
+            }
+        }
+
         // Where the game looks at its own keys, F7 to F11.
         [HarmonyPatch(typeof(Main), "DoUpdate_F7_ToggleGraphicsDiagnostics")]
         static class Key

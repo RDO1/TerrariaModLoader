@@ -203,7 +203,8 @@ FastRainbowTrails = true
 
 # Loads the pictures of your items, of the items in the world's chests and of large bosses
 # when you enter a world, instead of when the game first draws them. Uses about 20 MB
-# of video memory early in a world, and up to about 110 MB after Golem.
+# of video memory early in a world, and up to about 110 MB after Golem. Also has Linux keep the
+# files of all other pictures in free memory, so that the game doesn't wait for a sleeping SSD.
 PreloadPictures = true
 
 # Only sort the timings of the F7 table while it's open, and update it 10 times a second.
@@ -217,8 +218,8 @@ SeparateDrawChart = false
 # the inventory without setting up the Journey mode menu first.
 FastInventory = true
 
-# Loads the background pictures of this world's biomes when you enter it, instead of when you
-# first get there. Uses about 95 to 170 MB of video memory.
+# Loads the background pictures of this world's biomes and underworld when you enter it, instead
+# of when you first get there. Uses about 120 to 215 MB of video memory.
 PreloadBackgrounds = true
 ";
 

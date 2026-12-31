@@ -236,6 +236,10 @@ take 5 to 20 ms, and a frame at 60 FPS only lasts 16.7 ms.
 items you carry, wear or have stored, the items in the world's chests, and the large bosses that
 can appear in this world so far. The rest is left to the game, to save video memory.
 
+[`PictureFiles.cs`](PictureFiles.cs) reads the files of all pictures once, in the background. An SSD
+goes to sleep when it has nothing to do, and can need 6 ms to wake up, so every new enemy, item or
+block gave a late frame. Linux keeps files it has read in free memory, so then there is no wait.
+
 It also writes one message to a chat that is never shown (`RemadeChatMonitor`), because the first
 message takes about 2 ms longer than the next ones. The same goes for the first bird or balloon that
 flies by in the sky (`AmbienceServer`), which takes about 6 ms, so it lets the game pick one early.
@@ -259,9 +263,10 @@ In [`PreloadPictures.cs`](PreloadPictures.cs)
 
 **Normal game:** each biome has 2 or 3 large pictures behind the world. They are loaded in the
 middle of a frame, the first time you get there. That takes about 3 to 6 ms each, some take 20.
+The underworld has 5, and they are all loaded in the same frame, which takes about 25 ms.
 
 **With the mod:** loads them all at the end of the loading screen. Every world has its own set of
-backgrounds, about 35 to 45 pictures, so only those are loaded. That takes 0.1 to 0.2 seconds.
+backgrounds, about 40 to 50 pictures, so only those are loaded. That takes 0.1 to 0.2 seconds.
 Some pictures are the same in every world: the mountains far behind the desert, the evil biomes and
 the Hallow, the rainbows of the Hallow, and the clouds that cover the sky on some days.
 
@@ -269,6 +274,7 @@ the Hallow, the rainbows of the Hallow, and the clouds that cover the sky on som
 | --- | --- |
 | `Backgrounds` | The pictures of this world |
 | `Main.LoadBackground` | The game's method that loads a background if it isn't there yet |
+| `Main.underworldBG`, `LoadUnderworld` | The numbers of the 5 pictures of the underworld, and the method that loads one |
 | `Main.jungleBG`, `snowBG`, ... | The numbers of the pictures for a biome in this world, `-1` for none |
 | `WorldGen.crimson`, `Main.hardMode` | Whether the world has crimson or corruption, and whether it can have hallow |
 

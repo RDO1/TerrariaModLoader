@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
@@ -77,7 +78,7 @@ namespace TerrariaModLoader
 
         // On its loading screen the game compiles all of its code. A few
         // functions only work on Windows. The game would crash on those.
-        // This does the code of the mods as well.
+        // This does the code of the mods and of this loader as well.
         static FieldInfo loaded;
 
         static bool CompileAll(Assembly assembly)
@@ -88,12 +89,12 @@ namespace TerrariaModLoader
                 Compile(type);
                 loaded.SetValue(null, ++count); // for the loading bar
             }
-            foreach (Assembly mod in Loader.Mods)
+            foreach (Assembly mod in Loader.Mods.Concat(new[] { typeof(Loader).Assembly }))
                 foreach (Type type in mod.GetTypes()) Compile(type);
             return false;
         }
 
-        static void Compile(Type type)
+        public static void Compile(Type type)
         {
             foreach (MethodInfo method in type.GetMethods(All))
             {
