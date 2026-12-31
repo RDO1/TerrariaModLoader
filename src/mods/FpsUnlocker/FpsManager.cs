@@ -145,7 +145,6 @@ namespace FpsUnlocker
             double now = clock.Elapsed.TotalSeconds;
             FpsManager.LastFrame = now - started;
             started = now;
-            if (Config.BalanceFrames) FrameBalancer.StartFrame();
         }
     }
 }

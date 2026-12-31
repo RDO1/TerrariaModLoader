@@ -169,7 +169,7 @@ with it, and that isn't always after the same time. With `true`, the frame is fi
 | Name | What it is |
 | --- | --- |
 | `processor`, `card` | How long the two took for the recent frames |
-| `clock` | Times the graphics card. [`CardClock.cs`](../../../../loader/CardClock.cs) explains how. |
+| `CardTime.Newest` | How long the graphics card took, from [`CardTime.cs`](CardTime.cs). [`CardClock.cs`](../../../../loader/CardClock.cs) explains how it's timed. The F7 chart shows it as "GPU Draw". |
 | `FrameTime` | Works out how long each frame should last |
 | `WaitForCard` | For `OneFrameAtATime`: hands the frame to the card, and waits until it's done |
 | `Longest` | The limit: never slower than 60 FPS because of this |

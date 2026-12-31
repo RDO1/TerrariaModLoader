@@ -17,11 +17,12 @@ namespace RayTracedLight
         [Range(0, 200, 5)] public static int Sunlight, LightBleeding;
         [Range(0, 300, 5)] public static int Sunbeams;
         [Choices(0, 1, 2)] public static int SmoothFading;
-        public static bool SeparateDrawChart = false;
 
-        // FpsUnlocker.cfg has the settings for what changes from frame to frame: this one, and SmoothLight.
+        // FpsUnlocker.cfg has the settings for what changes from frame to frame, like SmoothLight, and for the F7 chart.
         public static int RelightEvery { get { return relightEvery == null ? 1 : (int)relightEvery.GetValue(null); } }
-        static readonly FieldInfo relightEvery = AccessTools.Field(AccessTools.TypeByName("FpsUnlocker.Config"), "RelightEvery");
+        public static bool SeparateDrawChart { get { return separateDrawChart != null && (bool)separateDrawChart.GetValue(null); } }
+        static readonly Type fpsUnlocker = AccessTools.TypeByName("FpsUnlocker.Config"); // null if that mod is off
+        static readonly FieldInfo relightEvery = AccessTools.Field(fpsUnlocker, "RelightEvery"), separateDrawChart = AccessTools.Field(fpsUnlocker, "SeparateDrawChart");
 
         const string Text =
 @"# RayTracedLight settings. Restart the game after editing, or press F6 in the game.
@@ -52,10 +53,6 @@ LightBleeding = 100
 # on walls (1), or not at all (0). Without it, the last few steps to black
 # show as rings around a light.
 SmoothFading = 2
-
-# The F7 chart: true = the time of the graphics card gets its own chart above
-# the game's, false = it is in the same chart.
-SeparateDrawChart = false
 ";
 
         static Config()

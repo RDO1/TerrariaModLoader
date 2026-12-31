@@ -152,8 +152,9 @@ at the same time.
 | 4 | `Average` | The finished picture |
 | 5 | `Edges` | A finer picture of the sun, so that its shadows have clean edges |
 
-With `RelightEvery = 2` or `4` in `FpsUnlocker.cfg`, each frame does an equal part of steps 2 and 3. `costs` says how long each
-level takes, so that the parts come out equal.
+With `RelightEvery = 2` or `4` in `FpsUnlocker.cfg`, each frame does a part of steps 2 and 3. How long each step takes
+depends on where you are: the sun takes no time in a cave. So `MoveBorders` looks at how long the graphics card worked
+on each part, and makes the longer ones a little smaller every time, until all of them take equally long.
 
 ### Levels
 
@@ -350,30 +351,33 @@ The water in front comes much later, on top of enemies and players. It gets the 
 
 ## How long it takes
 
-[`Timing.cs`](Timing.cs) shows it when you press F7, with [`CardClock.cs`](../../loader/CardClock.cs) from the loader.
+[`Timing.cs`](Timing.cs) shows it when you press F7, with [`CardClock.cs`](../../loader/CardClock.cs) and
+[`CardChart.cs`](../../loader/CardChart.cs) from the loader.
 
 **Normal game:** each bar of the chart is one frame of the processor, from bottom to top: green is drawing, and
 pink (Present) is mostly waiting for the graphics card or the monitor.
 
-**With the mod:** the graphics card works on the light while the processor is busy with other things. So its time
-is a light blue bar that starts at the bottom too, behind the green one. So you only see blue if the light took longer
-than the drawing, which it rarely does at a low `Resolution`. The pink or grey part above both is waiting. The last 3
-bars have no blue yet, because its time is only read 3 frames later.
+**With the mod:** the graphics card draws while the processor is busy with other things. So its time is a light
+blue bar that starts at the bottom too, behind the green one, and the part of it for the light is red-orange. At a low
+`Resolution`, the green often hides the red-orange. The pink or grey part above them is waiting. The last 3 bars have
+none of these yet, because the times of the card are only read 3 frames later. The game keeps the times of the last
+300 frames while the chart is closed too, and so does the mod, so all bars are there as soon as you open it.
 
-The card is one picture behind: it lights one while the processor makes the next. That's why its time doesn't come on
-top of the green part. With `SeparateDrawChart = true`, the blue bars get their own chart above the game's, where you
-always see them.
+The card is one picture behind: it draws one while the processor makes the next. That's why its time doesn't come on
+top of the green part. With `SeparateDrawChart = true` in `FpsUnlocker.cfg`, its bars get their own chart above the
+game's, where you always see all of them. FpsUnlocker times the blue part, so with that mod off there is only red-orange.
 
 | Part | What it means |
 | --- | --- |
-| Orange, green | The processor is busy: the game's own rules (Update), and the list of what to draw (Draw) |
-| Light blue | The graphics card is busy with the light. When it has little to do, it slows down to save power, and this gets higher. |
+| Orange, green | The processor is busy: the game's own rules (Update), and the list of what to draw (CPU Draw, only "Draw" in the normal game) |
+| Light blue | The graphics card is busy with the frame (GPU Draw). When it has little to do, it slows down to save power, and this gets higher. |
+| Red-orange | The part of that for the light (Ray Tracing) |
 | Pink | The game waits before it shows the frame (Present): for the graphics card, the monitor, or with `BalanceFrames` until the slowest frame of the last second would be ready too |
 | Grey | The game waits for the FPS cap (Idle) |
 
 | Name | What it is |
 | --- | --- |
-| `Start`, `Stop` | Around everything the mod does for the light. They do nothing while the chart is closed. |
+| `Start`, `Stop` | Around everything the mod does for the light |
 | `Mark` | Has the card write down the time when it gets there |
 | `NextFrame` | Reads those times 3 frames later, so that the game never waits for them |
 | `Find` | Finds the list of commands for the card in the memory of the game's engine, which has no function for this |

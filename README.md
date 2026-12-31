@@ -261,6 +261,7 @@ What `FixAnimationSpeed` covers:
 | `FastRainbowTrails` | `true` | Draws the long rainbow trails of the Empress of Light's attacks with less work. |
 | `FastInventory` | `true` | Opens and draws the inventory with less work. |
 | `FastTimingTable` | `true` | Makes the F7 table of timings cost less, and nothing while it's closed. |
+| `SeparateDrawChart` | `false` | For the F7 chart: `true` = the time of the graphics card gets its own chart above the game's. `false` = it's in the same chart. |
 
 #### Smooth block light
 
@@ -342,6 +343,7 @@ these one by one.
 | `RedrawRate.cs` | Lighting, walls, tiles and water redrawn at a fixed rate |
 | `SplitRedraw.cs` | Blocks on one frame, walls and furniture on the next |
 | `FrameBalancer.cs` | How long each frame should last, for even frames (`FpsManager.cs` waits) |
+| `CardTime.cs` | How long the graphics card works on each frame ("GPU Draw" in the F7 chart) |
 | `NewAreas.cs` | Gets the parts of the world you are heading to ready in advance, and the pictures of their blocks and walls |
 | `MemoryCleanup.cs` | Cleans up memory between frames instead of in the middle of one |
 | `PreloadPictures.cs` | Loads the pictures you are likely to need when you enter a world, and the backgrounds of its biomes |
@@ -434,7 +436,6 @@ light moves is up to [FpsUnlocker](#fpsunlocker), with `SmoothLight` and `Religh
 | `Sunbeams` | `100` | Light in the air where the sun gets through, and shadows of trees and hills in between, in percent. `0` = off, up to `300`. |
 | `LightBleeding` | `100` | Sun around the edges of things at sunrise and sunset, in percent. `0` = off, up to `200`. |
 | `SmoothFading` | `2` | Smooths light where it fades into the dark: `2` = on walls and blocks, `1` = only on walls, `0` = off, so the last few steps to black show as rings around a light. All three are equally fast. |
-| `SeparateDrawChart` | `false` | For the F7 chart: `true` = the time of the graphics card gets its own chart above the game's. `false` = it's in the same chart. |
 
 With `SmoothBlockLight = false` in `FpsUnlocker.cfg`, blocks are still lit smoothly while the
 ray-traced light is on, as the steps don't fit it. The setting itself stays as it is.
@@ -457,7 +458,7 @@ To see it for yourself, press F7 in the game:
 
 | | What it shows |
 | --- | --- |
-| F7 once: the chart | Light blue bars: how long the graphics card worked on the light. They start at the bottom like the green ones (Draw), because both work at the same time. The green one is in front, so you only see blue if the light took longer than the drawing. What's left at the top (pink or grey) is waiting. With `SeparateDrawChart = true`, the blue bars get their own chart above it, where you always see them. |
+| F7 once: the chart | "GPU Draw" (light blue) is how long the graphics card worked on each frame, and "Ray Tracing" (red-orange) is the part of it for the light. They start at the bottom like "CPU Draw" (green), because both work at the same time. The green one is in front. What's left at the top (pink or grey) is waiting. With `SeparateDrawChart = true` in `FpsUnlocker.cfg`, the two get their own chart above it, where you always see all of them. |
 | F7 twice: the table | `Ray Tracing (graphics card)`, and `Ray Tracing (processor)` for what this mod does before that |
 
 ### Source files
@@ -629,6 +630,7 @@ The loader has a few things that mods can use:
 | `Settings.Read(...)`, `Settings.Write(...)` | Reads and rewrites the settings file of the mod. `src/loader/Settings.cs` explains how to use them. They then show up in the menu on F6 by themselves. |
 | `Loader.Embedded(...)` | Gets a compiled shader (`.fxb`) that is inside the mod's DLL |
 | `CardClock` | Times how long the graphics card works on something |
+| `CardChart.Draw(...)` | Shows those times in the F7 chart |
 | `ExactLights` | Where the light of a held torch, projectiles, enemies and other moving things really is, between two ticks too |
 
 A shader is a small program for the graphics card, in an `.hlsl` file. After a change to one, run
@@ -644,6 +646,7 @@ Without such a change, you don't need it.
 | `src/loader/Settings.cs` | The settings files of the mods |
 | `src/loader/SettingsMenu.cs` | The menu on F6, to change the settings in the game |
 | `src/loader/CardClock.cs` | How long the graphics card works on something |
+| `src/loader/CardChart.cs` | Those times in the F7 chart |
 | `src/loader/ExactLights.cs` | Where moving lights really are, for FpsUnlocker and RayTracedLight |
 | `src/loader/Net10.cs` | Makes the game run on .NET 10 |
 | `src/loader/StandIns.cs` | Parts of .NET Framework that .NET 10 no longer has |

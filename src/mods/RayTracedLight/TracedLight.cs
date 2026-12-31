@@ -28,10 +28,6 @@ namespace RayTracedLight
         static float spacing; // between two points, in tiles
         static float shortest; // rays, in tiles. Longer ones would miss torches far away
         static float margin; // how many tiles the points go on outside the screen, at least as far as they jump
-        // How long each level takes compared to the others, so that every frame gets an equal part.
-        // The last one is the sun. With more points, the shortest rays are shorter, so it takes one more level to get as far.
-        static float[] costs;
-        static int Sun { get { return costs.Length - 1; } }
 
         static RenderTarget2D[] levels = new RenderTarget2D[0];
         static RenderTarget2D tiles, sun;
@@ -48,7 +44,12 @@ namespace RayTracedLight
         // This round.
         static Vector2 start, view, largest; // in tiles: the place of the first point, what is on the screen, and that at normal zoom
         static Vector2 sunPlace;
+        static bool sunny; // whether the sun gets anywhere
+
+        // With RelightEvery at 2 or 4, each frame does one part of a round. The first one goes from borders[0]
+        // to borders[1], and so on.
         static int part, parts;
+        static float[] borders = new float[0], took = new float[0]; // took: how long the graphics card worked on each part
 
         // Without this, the world has to be drawn with the light of the normal game.
         public static bool Ready
@@ -105,13 +106,43 @@ namespace RayTracedLight
             if (part == 0)
             {
                 parts = everything ? 1 : Config.RelightEvery;
+                if (parts > 1) MoveBorders();
                 view = newView;
                 StartRound(middle - view / 2f - new Vector2(margin));
             }
-            FollowRays(part / (float)parts, (part + 1) / (float)parts);
+            if (parts > 1)
+            {
+                Timing.Part = part;
+                FollowRays(borders[part], borders[part + 1]);
+            }
+            else FollowRays(0f, 1f);
             if (++part >= parts) FinishRound();
 
             Main.instance.GraphicsDevice.SetRenderTarget(null);
+        }
+
+        // Some steps take longer than others, and that depends on where you are. So this looks at how long the parts
+        // took, and moves the borders between them a little, until all of them take equally long.
+        static void MoveBorders()
+        {
+            if (borders.Length != parts + 1)
+            {
+                borders = Enumerable.Range(0, parts + 1).Select(i => i / (float)parts).ToArray();
+                took = new float[parts];
+            }
+            if (took.Min() == 0f) return; // not all of them are known yet
+            float all = took.Sum(), before = 0f;
+            for (int i = 1; i < parts; i++)
+            {
+                before += took[i - 1] / all; // how much of the time went by before this border
+                borders[i] = MathHelper.Clamp(borders[i] + (i / (float)parts - before) * 0.1f, borders[i - 1], 1f);
+            }
+        }
+
+        // Timing.cs knows this 3 frames later.
+        public static void Took(int part, float time)
+        {
+            if (part >= 0 && part < took.Length && time > 0f) took[part] = time;
         }
 
         static void StartRound(Vector2 corner)
@@ -128,6 +159,7 @@ namespace RayTracedLight
                 shadeArea = Shade.Result.Area;
                 Upload(ref shade, Shade.Result, SurfaceFormat.HalfVector4);
             }
+            sunny = Sunlight.Strength > 0f && shade != null;
 
             area = TileLights.Glow.Area;
             glowNow.Cover(area);
@@ -147,21 +179,21 @@ namespace RayTracedLight
             Shaders.Run(shader, tiles, tiles.Bounds, glow, bounce, light, day);
         }
 
-        // Does the part of this round between from and to, both 0 to 1.
+        // Does the part of this round between from and to, both 0 to 1: first the sun, then all levels from the farthest on.
         static void FollowRays(float from, float to)
         {
-            float done = 0f, all = costs.Sum();
-            for (int level = costs.Length - 1; level >= 0; level--)
+            int steps = levels.Length + (sunny ? 1 : 0);
+            for (int i = 0; i < steps; i++)
             {
-                float share = costs[level] / all;
-                Vector2 size = level == Sun ? Points(0) : Points(level) * (2 << level); // of its picture
-                int top = (int)(MathHelper.Clamp((from - done) / share, 0f, 1f) * size.Y + 0.5f);
-                int bottom = (int)(MathHelper.Clamp((to - done) / share, 0f, 1f) * size.Y + 0.5f);
-                done += share;
+                int level = steps - 1 - i;
+                bool isSun = level == levels.Length;
+                Vector2 size = isSun ? Points(0) : Points(level) * (2 << level); // of its picture
+                int top = (int)(MathHelper.Clamp(from * steps - i, 0f, 1f) * size.Y + 0.5f);
+                int bottom = (int)(MathHelper.Clamp(to * steps - i, 0f, 1f) * size.Y + 0.5f);
                 if (bottom <= top) continue;
                 var pixels = new Rectangle(0, top, (int)size.X, bottom - top);
-                if (level < Sun) FollowRays(level, pixels);
-                else if (Sunlight.Strength > 0f && shade != null) FollowSun(pixels);
+                if (isSun) FollowSun(pixels);
+                else FollowRays(level, pixels);
             }
         }
 
@@ -202,7 +234,7 @@ namespace RayTracedLight
             shader.Parameters["Points"].SetValue(lightSize);
             var pixels = new Rectangle(0, 0, (int)lightSize.X, (int)lightSize.Y);
             Shaders.Run(shader, light, pixels, levels[0], sun);
-            if (Sunlight.Strength == 0f || shade == null) return;
+            if (!sunny) return;
 
             pixels = new Rectangle(0, 0, pixels.Width * finer, pixels.Height * finer);
             shader = Program("Edges", shade, shadeArea, pixels, spacing);
@@ -249,9 +281,9 @@ namespace RayTracedLight
                 spacing = finer / 16f;
                 shortest = Math.Min(spacing, 0.5f);
                 margin = Math.Max(8f, spacing * 16f);
-                costs = resolution <= 270 ? new[] { 1f, 1.2f, 2.2f, 1.5f, 2.2f, 2.5f } : new[] { 1f, 1.1f, 1.3f, 0.8f, 1.7f, 2.2f, 2.5f };
                 foreach (RenderTarget2D level in levels) level.Dispose();
-                levels = new RenderTarget2D[Sun];
+                // With more points, the shortest rays are shorter, so it takes one more level to get as far.
+                levels = new RenderTarget2D[resolution <= 270 ? 5 : 6];
             }
             for (int level = 0; level < levels.Length; level++) Replace(ref levels[level], Points(level) * (2 << level));
             Replace(ref sun, Points(0), SurfaceFormat.HalfSingle);

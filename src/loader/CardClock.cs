@@ -6,7 +6,7 @@
 // in the list before the work and one after it, with Mark. The times are read 3 frames later, when
 // the card is done for sure, so that nothing has to wait for them.
 //
-// RayTracedLight times the light with it, for the F7 chart, and FpsUnlocker whole frames.
+// FpsUnlocker times whole frames with it, and RayTracedLight the light. CardChart.cs shows both.
 //
 // The game's engine has no function for that command, so this gives it to Vulkan itself, the
 // system that the engine draws with. That needs the engine's list, and Find looks for it in
@@ -20,7 +20,8 @@ namespace TerrariaModLoader
 {
     public class CardClock
     {
-        public const int Late = 3; // frames
+        public const int Late = 3;   // frames
+        public const int Kept = 300; // times, as many as there are frames in the F7 chart
         const int Most = 16;       // times that fit in one frame
 
         // The same for every clock:
@@ -32,6 +33,7 @@ namespace TerrariaModLoader
         readonly IntPtr times;     // where the card writes them, for the last 3 frames
         readonly int[] used = new int[Late]; // how many times there are for each of those frames
         readonly long[] read = new long[Most];
+        readonly float[] results = new float[Kept];
         int frame;
 
         // graphics: the game's GraphicsDevice
@@ -43,23 +45,29 @@ namespace TerrariaModLoader
             if (device != IntPtr.Zero) vkCreateQueryPool(device, ref wanted, IntPtr.Zero, out times);
         }
 
-        // Forgets the times that are still to come.
-        public void Clear()
-        {
-            Array.Clear(used, 0, Late);
-        }
-
         // Has the card write down the time, as soon as it's done with everything in the list so far.
         public void Mark()
         {
-            if (times != IntPtr.Zero && used[frame] < Most) vkCmdWriteTimestamp(List, 0x2000, times, frame * Most + used[frame]++);
+            int now = frame % Late;
+            if (times != IntPtr.Zero && used[now] < Most) vkCmdWriteTimestamp(List, 0x2000, times, now * Most + used[now]++);
         }
 
-        // At the start of a frame. Returns how long the work took 3 frames ago, in milliseconds.
+        // How long the work took that many frames ago, in milliseconds. 0 if that isn't known (yet).
+        public float this[int ago]
+        {
+            get { return ago < Late || ago >= Kept ? 0f : results[(frame + Kept - ago) % Kept]; }
+        }
+
+        // At the start of a frame. Returns how long the work took 3 frames ago.
         public float NextFrame()
         {
+            frame = (frame + 1) % Kept;
+            return results[(frame + Kept - Late) % Kept] = Read(frame % Late);
+        }
+
+        float Read(int frame)
+        {
             if (times == IntPtr.Zero) return 0f;
-            frame = (frame + 1) % Late;
             int count = used[frame];
             float total = 0f;
             if (count > 0 && vkGetQueryPoolResults(device, times, frame * Most, count, (IntPtr)(Most * 8), read, 8, 1) == 0)

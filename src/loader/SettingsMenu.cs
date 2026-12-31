@@ -6,6 +6,7 @@
 // works at once, and goes into the .cfg files when the page closes.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -18,6 +19,7 @@ using Terraria.Audio;
 using Terraria.GameContent.UI.Elements;
 using Terraria.GameInput;
 using Terraria.Localization;
+using Terraria.Testing;
 using Terraria.UI;
 using Terraria.UI.Gamepad;
 
@@ -270,6 +272,35 @@ namespace TerrariaModLoader
             static void Postfix(ref bool __result)
             {
                 if (Main.netMode == 0 && Current != null) __result = true;
+            }
+        }
+
+        // The game draws its F7 chart last, on top of this page. While the page is open, this draws it before
+        // the whole interface instead.
+        [HarmonyPatch(typeof(Main), "DrawInterface")]
+        static class ChartBehind
+        {
+            static void Prefix()
+            {
+                if (Current == null || Main.drawDiag == 0) return;
+                PlayerInput.SetZoom_Unscaled();
+                Main.spriteBatch.Begin(SpriteSortMode.Deferred, null);
+                DetailedFPS.Draw();
+                Main.spriteBatch.End();
+            }
+        }
+
+        [HarmonyPatch(typeof(Main), "DoDraw")]
+        static class ChartOnTop
+        {
+            static void DrawChart()
+            {
+                if (Current == null) DetailedFPS.Draw();
+            }
+
+            static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
+            {
+                return code.MethodReplacer(AccessTools.Method(typeof(DetailedFPS), "Draw"), AccessTools.Method(typeof(ChartOnTop), "DrawChart"));
             }
         }
 

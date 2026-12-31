@@ -126,6 +126,7 @@ namespace TerrariaModLoader
             }
             ModSwitches.AddToMenu();
             Patch(typeof(SettingsMenu));
+            Patch(typeof(CardChart));
         }
 
         static Assembly Resolve(object sender, ResolveEventArgs args)

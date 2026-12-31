@@ -20,7 +20,6 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
-using TerrariaModLoader;
 
 namespace FpsUnlocker
 {
@@ -35,15 +34,6 @@ namespace FpsUnlocker
         static readonly double[] processor = new double[Most], card = new double[Most], // how long they took
             shown = new double[Most], recent = new double[Most];
         static int next;
-        static CardClock clock; // from the loader
-        static double onCard;   // how long the card took for the newest frame that it's done with
-
-        public static void StartFrame()
-        {
-            if (clock == null) clock = new CardClock(Main.instance.GraphicsDevice);
-            onCard = clock.NextFrame() / 1000;
-            clock.Mark();
-        }
 
         static readonly Color[] color = new Color[1];
         static Texture2D pixel;
@@ -52,7 +42,6 @@ namespace FpsUnlocker
         // The engine does that by itself when the game wants to read a picture back.
         public static void WaitForCard()
         {
-            clock.Mark();
             if (pixel == null) pixel = new Texture2D(Main.instance.GraphicsDevice, 1, 1);
             pixel.GetData(color);
         }
@@ -60,9 +49,8 @@ namespace FpsUnlocker
         // How long each frame should last. work = how long this one took, without the card if that isn't done yet.
         public static double FrameTime(double work, double now)
         {
-            clock.Mark();
             processor[next] = work;
-            card[next] = onCard;
+            card[next] = CardTime.Newest;
             shown[next] = now;
             next = (next + 1) % Most;
 

@@ -20,7 +20,7 @@ namespace FpsUnlocker
         public static bool FixCraftingScroll, FixAnimationSpeed;
         public static bool FastCaveBackground, FastSolidTiles, FastPlainBlocks, SmoothBlockLight,
             FastLiquids, FastVines, SplitRedraw, FastWaterfalls, BalanceFrames, OneFrameAtATime, PrepareNewAreas, FastStars,
-            FastPlantSunlight, EarlyCleanup, FastRainbowTrails, PreloadPictures, FastTimingTable,
+            FastPlantSunlight, EarlyCleanup, FastRainbowTrails, PreloadPictures, FastTimingTable, SeparateDrawChart,
             FastInventory, PreloadBackgrounds;
 #pragma warning restore 649
 
@@ -208,6 +208,10 @@ PreloadPictures = true
 
 # Only sort the timings of the F7 table while it's open, and update it 10 times a second.
 FastTimingTable = true
+
+# The F7 chart: true = the bars of the graphics card get their own chart above
+# the game's, false = they are in the same chart.
+SeparateDrawChart = false
 
 # Work out what you can craft once per game tick instead of on every frame, and open
 # the inventory without setting up the Journey mode menu first.
