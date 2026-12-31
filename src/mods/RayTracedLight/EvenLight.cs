@@ -100,6 +100,8 @@ namespace RayTracedLight
             static void Finalizer() { Screenshot = false; }
         }
 
+        public static bool On { get { return real != null; } }
+
         // Returns false if it was already on.
         public static bool Start()
         {

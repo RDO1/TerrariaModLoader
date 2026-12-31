@@ -478,6 +478,7 @@ picture of how they work together.
 | `Shade.cs` | What throws a shadow in the sun: blocks, trunks and leaves |
 | `EvenLight.cs` | Has the game draw the world without its own shadows |
 | `WorldPicture.cs`, `Relight.hlsl` | Put the light on the world |
+| `BehindBlocks.cs` | Has the lava and shimmer at the edges of blocks drawn with the rest of the lake, so that they get the same light |
 | `Config.cs` | Settings file |
 | `Shaders.cs` | Loads and runs the two programs for the graphics card |
 | `Timing.cs` | Shows in the F7 chart and table how long the light takes |

@@ -69,6 +69,7 @@ tile: how bright it is, how much light is lost in it, and what color of light bo
 | `Glow` | The brightness of each tile, and as the 4th number how much light is lost in it |
 | `Bounce` | The color of the light that bounces off it |
 | `Least` | The least light it gets: what it gives itself, and a part of the normal game's light |
+| `LeastInFront` | The same for the liquids in front. Next to lava and shimmer, blocks count as lava and shimmer in it, so that those don't get darker there. |
 | `Day` | The daylight on it |
 | `Air`, `Water`, `Solid`, ... | How much is lost in one tile. `0.58` leaves 56%, as in the normal game. |
 | `OwnLight` | What potions, glowing paint and shimmer light up. That stays visible in the dark. |
@@ -348,6 +349,23 @@ The water in front comes much later, on top of enemies and players. It gets the 
 | `WorldStarts`, `WorldEnds` | The moments in the game's code between which walls and blocks are drawn |
 | `Finish` | Puts the light on them |
 | `CanCapture` | The game only draws in a picture when an effect needs it. This makes it always do that. |
+
+### Behind blocks
+
+[`BehindBlocks.cs`](BehindBlocks.cs)
+
+**Normal game:** next to a liquid, it also draws a piece of that liquid behind each block. That fills up the open half
+of a sloped block, and the small gaps in the outline of others. These pieces are drawn together with the blocks.
+
+**With the mod:** then they would get the light of a block, which made them darker than the lava around them. So the
+pieces of lava and shimmer are drawn together with the liquids in front instead. There they would cover the edge of
+the block, so its shape is cut out of them again, with the picture that the game keeps of all blocks.
+
+| Name | What it is |
+| --- | --- |
+| `Places` | The blocks next to lava or shimmer. `TileLights.cs` finds them in the background. |
+| `Piece` | Skips these pieces while the blocks are drawn, and all others while the liquids in front are drawn |
+| `cut` | Tells the graphics card to take away what is there already, instead of drawing on top of it |
 
 ## How long it takes
 

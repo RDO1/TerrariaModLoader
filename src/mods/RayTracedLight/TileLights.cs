@@ -53,6 +53,9 @@ namespace RayTracedLight
         // around them as much as in the normal game.
         const float GlowOfBlocks = 4.5f;
 
+        // The same for lava in a large lake.
+        const float GlowOfLakes = 2.2f;
+
         // The brightness of each tile, with the loss from above as the 4th number. Tiles that give no
         // light have a number below 0 in red: the room around them, see Room.cs.
         public static TileMap<HalfVector4> Glow = new TileMap<HalfVector4>();
@@ -63,6 +66,12 @@ namespace RayTracedLight
         // The least light a tile gets: what it gives itself, and a part of the normal game's light.
         // The 4th number is the light that the game draws the tile with, see EvenLight.cs.
         public static readonly TileMap<HalfVector4> Least = new TileMap<HalfVector4>();
+
+        // The same for the liquids in front, which are in a picture of their own. Lava and shimmer light up by
+        // themselves, so a block next to them shouldn't make them darker. That's why all tiles around them count as
+        // lava or shimmer here.
+        public static readonly TileMap<HalfVector4> LeastInFront = new TileMap<HalfVector4>();
+        static readonly TileMap<Vector4> shining = new TileMap<Vector4>(), shine = new TileMap<Vector4>(); // see FindShine
 
         // The daylight on each tile. The 4th number is 1 for solid blocks and 0.5 for walls, see Relight.hlsl.
         // It's also 0.5 for slopes, which are half a block and half open.
@@ -77,6 +86,7 @@ namespace RayTracedLight
         static readonly Crowd crowd = new Crowd();
         static float[] strengths;
         static byte[] kinds = new byte[0]; // for Room.cs
+        static bool[] shiny = new bool[0]; // whether there is any lava or shimmer in a tile, for BehindBlocks.cs
         static Task background = Task.FromResult(0); // the job that goes on between two steps
 
         // The first step of the game: how much light each tile gives.
@@ -93,8 +103,14 @@ namespace RayTracedLight
                 losses.Cover(area);
                 Bounce.Cover(area);
                 nextGlow.Cover(area);
+                shining.Cover(area);
+                shine.Cover(area);
                 strengths = crowd.Clear(area);
-                if (kinds.Length != lights.Values.Length) kinds = new byte[lights.Values.Length];
+                if (kinds.Length != lights.Values.Length)
+                {
+                    kinds = new byte[lights.Values.Length];
+                    shiny = new bool[lights.Values.Length];
+                }
                 if (blockColors == null) FindColors();
 
                 Daylight.Start(area, ____workingLightMap);
@@ -103,6 +119,8 @@ namespace RayTracedLight
                 {
                     Daylight.Spread();
                     FindGlow(area);
+                    FindShine(area);
+                    BehindBlocks.Places = FindBlocks(area);
                 });
                 Scanned = true;
                 Timing.Stop(TimeLogger.LightingByPass[2]);
@@ -126,6 +144,8 @@ namespace RayTracedLight
             lights.Values[i] = Vector3.Zero;
             losses.Values[i] = Air;
             Bounce.Values[i] = Color.Transparent;
+            shining.Values[i] = Vector4.Zero;
+            shiny[i] = false;
             LightMaskMode mask = map.GetMask(x, y);
             Vector3 light = map[x, y], sky = Daylight.Find(x, y, light, mask);
             int worldX = lights.Area.X + x, worldY = lights.Area.Y + y;
@@ -136,6 +156,8 @@ namespace RayTracedLight
             bool solid = blocksLight && Main.tileSolid[tile.type];
             bool lava = tile.lava() && tile.liquid > 60;
             bool openWater = mask == LightMaskMode.Water && tile.wall == 0;
+            shiny[i] = tile.liquid > 0 && (tile.lava() || tile.shimmer());
+            if (IsShimmer(tile)) shining.Values[i] = Vector4.One; // the game draws it at its full brightness
 
             losses.Values[i] = solid ? Solid : lava ? Lava : blocksLight ? Plants
                 : mask == LightMaskMode.Honey ? Honey : openWater ? OpenWater : mask == LightMaskMode.Water ? Water : Air;
@@ -168,7 +190,7 @@ namespace RayTracedLight
                     var middle = new Vector2(x + 0.5f, y + 0.5f);
                     // Lava is mostly in lakes, which should light up a cave together.
                     float boost = loss == Lava
-                        ? Math.Max(50f / Math.Max(crowd.Around(middle, 3.5f) / strengths[i], 2f), 2.2f)
+                        ? Math.Max(50f / Math.Max(crowd.Around(middle, 3.5f) / strengths[i], 2f), GlowOfLakes)
                         : crowd.Boost(middle, strengths[i]);
                     light = Spread(light * boost, loss);
                 }
@@ -181,6 +203,49 @@ namespace RayTracedLight
             byte[] room = Room.Find(kinds, area.Width);
             for (int i = 0; i < room.Length; i++)
                 if (room[i] > 1) nextGlow.Values[i] = new HalfVector4(-room[i], 0f, 0f, losses.Values[i]);
+        }
+
+        // How bright lava and shimmer are, for LeastInFront: shining is only for their own tiles, shine for those around
+        // them too.
+        static void FindShine(Rectangle area)
+        {
+            // Lava is as bright as the rays make it in the middle of a large lake: daylight outshines a part of
+            // it, see Rays.hlsl, and strong light gets less, see Relight.hlsl.
+            ForEachTile(area, (x, y, i) =>
+            {
+                if (losses.Values[i] != Lava) return;
+                float left = Math.Max(1f - Strength(Daylight.On(x, y)), 0f);
+                Vector3 light = lights.Values[i] * GlowOfLakes * left * Config.Brightness / 100f;
+                shining.Values[i] = new Vector4(light / (float)Math.Sqrt(1f + Strength(light) * Strength(light)), 0f);
+            });
+            ForEachTile(area, (x, y, i) =>
+            {
+                Vector4 brightest = Vector4.Zero;
+                for (int nearY = Math.Max(y - 1, 0); nearY <= Math.Min(y + 1, area.Height - 1); nearY++)
+                    for (int nearX = Math.Max(x - 1, 0); nearX <= Math.Min(x + 1, area.Width - 1); nearX++)
+                    {
+                        Vector4 near = shining.Values[nearY * area.Width + nearX];
+                        if (near.X > brightest.X) brightest = near;
+                    }
+                shine.Values[i] = brightest;
+            });
+        }
+
+        // The blocks next to lava and shimmer, even if there is only a little of it.
+        static List<Point> FindBlocks(Rectangle area)
+        {
+            var blocks = new List<Point>();
+            int width = area.Width;
+            for (int i = width; i < shiny.Length - width; i++)
+            {
+                if (!shiny[i] && !shiny[i - 1] && !shiny[i + 1] && !shiny[i - width] && !shiny[i + width]) continue;
+                int x = area.X + i % width, y = area.Y + i / width;
+                if (!WorldGen.InWorld(x, y, 1) || Main.tile[x, y] == null || !Main.tile[x, y].active()) continue;
+                int type = Main.tile[x, y].type;
+                // The game draws a few other things together with the blocks too, like open doors.
+                if (Main.tileSolid[type] || TileID.Sets.DrawTileInSolidLayer[type] == true) blocks.Add(new Point(x, y));
+            }
+            return blocks;
         }
 
         public static float Strength(Vector3 light)
@@ -243,6 +308,7 @@ namespace RayTracedLight
                 Rectangle area = ____workingProcessedArea;
                 Utils.Swap(ref Glow, ref nextGlow);
                 Least.Cover(area);
+                LeastInFront.Cover(area);
                 Day.Cover(area);
                 EvenLight.FindReach(map, losses);
 
@@ -256,6 +322,7 @@ namespace RayTracedLight
                     // The tile that a light comes from is never darker than in the normal game.
                     Vector3 least = Vector3.Max(map[x, y] * share, lights.Values[i] * Lighting.GlobalBrightness);
                     Least.Values[i] = new HalfVector4(new Vector4(Vector3.Min(Vector3.Max(own, least), Vector3.One), even));
+                    LeastInFront.Values[i] = shine.Values[i].X == 0f ? Least.Values[i] : new HalfVector4(Vector4.Max(Least.Values[i].ToVector4(), shine.Values[i]));
                     Day.Values[i] = new HalfVector4(new Vector4(day, IsSolid(i) ? 1f : IsWallOrSlope(area.X + x, area.Y + y) ? 0.5f : 0f));
                     if (always != Vector3.Zero || EvenLight.Map[x, y] != Vector3.Zero) EvenLight.Map[x, y] = new Vector3(even / Lighting.GlobalBrightness);
                 });
@@ -286,7 +353,7 @@ namespace RayTracedLight
 
             Tile tile = Main.tile[x, y];
             bool solid = tile.active() && Main.tileSolid[tile.type];
-            if (ShowsShimmer(tile, x, y) || !solid && tile.fullbrightWall()) return Vector3.One;
+            if (!solid && (IsShimmer(tile) || tile.fullbrightWall())) return Vector3.One;
             if (!tile.active()) return light;
             if (tile.fullbrightBlock()) return Vector3.One;
 
@@ -297,15 +364,6 @@ namespace RayTracedLight
             if (player.biomeSight && Main.IsTileBiomeSightable(tile.type, tile.frameX, tile.frameY, ref sight))
                 light = Vector3.Max(light, sight.ToVector3());
             return light;
-        }
-
-        // Whether shimmer is drawn in a tile. The corners of sloped blocks are filled up with the
-        // liquid next to them.
-        static bool ShowsShimmer(Tile tile, int x, int y)
-        {
-            if (!tile.active() || !Main.tileSolid[tile.type]) return IsShimmer(tile);
-            return (tile.slope() != 0 || tile.halfBrick())
-                && (IsShimmer(Main.tile[x - 1, y]) || IsShimmer(Main.tile[x + 1, y]) || IsShimmer(Main.tile[x, y - 1]));
         }
 
         static bool IsShimmer(Tile tile)

@@ -36,8 +36,8 @@ namespace RayTracedLight
         static bool finished;                 // whether there is anything in it
 
         // What the game knows about each tile, as pictures.
-        static Texture2D glow, bounce, least, day, shade;
-        static Rectangle area, leastArea, shadeArea; // the tiles in the first two, the next two, and the last
+        static Texture2D glow, bounce, least, leastInFront, day, shade;
+        static Rectangle area, leastArea, shadeArea; // the tiles in the first two, the next three, and the last
         static int tileVersion, shadeVersion;
         static readonly TileMap<HalfVector4> glowNow = new TileMap<HalfVector4>();
 
@@ -93,6 +93,7 @@ namespace RayTracedLight
                 leastArea = TileLights.Least.Area;
                 Upload(ref bounce, TileLights.Bounce, SurfaceFormat.Color);
                 Upload(ref least, TileLights.Least, SurfaceFormat.HalfVector4);
+                Upload(ref leastInFront, TileLights.LeastInFront, SurfaceFormat.HalfVector4);
                 Upload(ref day, TileLights.Day, SurfaceFormat.HalfVector4);
             }
 
@@ -345,7 +346,7 @@ namespace RayTracedLight
             Vector2 topLeft = place + Main.screenPosition, bottomRight = topLeft + new Vector2(water.Width, water.Height);
             Effect shader = LightFor(topLeft, bottomRight, true);
             var pixels = new Rectangle((int)place.X, (int)place.Y, water.Width, water.Height);
-            Shaders.Draw(shader, BlendState.AlphaBlend, Main.Transform, pixels, water, Shaders.Empty, light, least, day, Sunlight.InView, sunlight);
+            Shaders.Draw(shader, BlendState.AlphaBlend, Main.Transform, pixels, water, Shaders.Empty, light, leastInFront, day, Sunlight.InView, sunlight);
             Timing.Stop();
         }
 
