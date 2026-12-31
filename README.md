@@ -584,19 +584,20 @@ The code is in [`TreetopFix.cs`](src/mods/TreetopFix/TreetopFix.cs).
 
 | The picture on the loading screen, when the game starts | Normal game | With the mod |
 | --- | --- | --- |
+| The layers: background, tree and logo | Each fades by itself, so they shine through each other and the logo looks pale until the end | One finished picture that fades from black |
 | The dark half of the slow fade-in | A few flat colors that jump and spill over the screen in blotches, because a screen has only a few steps that dark | A fine mix of those steps, which looks smooth |
 | The music | Plays on while the game freezes for a moment to load, so the picture falls behind | The picture catches up |
+| The steps of the fade | 60 a second, which don't fit evenly into a fast monitor or a video, so some stay on longer and others come two at a time | One on every frame, at the full frame rate |
 
-- The slow fade itself is the game's own, and so is the pale logo during it: the layers of the
-  picture shine through each other until the end.
-- It only does something on the loading screen, and never runs after that.
+- The fade is as long and as slow as in the normal game.
+- It only does something on the loading screen.
 - [Turn it off](#turning-mods-on-and-off) if another mod changes the loading screen.
 - It is meant to be temporary. Once the game fixes this, delete `src/mods/LoadingScreenFix/`, and
   `LoadingScreenFix.dll` in `out/mods/` and in the game's `Mods/` folder.
 
 | File in `src/mods/LoadingScreenFix/` | What it does |
 | --- | --- |
-| [`LoadingScreenFix.cs`](src/mods/LoadingScreenFix/LoadingScreenFix.cs) | Draws the layers together, and keeps them in time with the music |
+| [`LoadingScreenFix.cs`](src/mods/LoadingScreenFix/LoadingScreenFix.cs) | Puts the layers together into one picture, fades it at the full frame rate, and keeps them in time with the music |
 | [`SmoothFade.hlsl`](src/mods/LoadingScreenFix/SmoothFade.hlsl) | The program for the graphics card that fades it, compiled with [`compile_shaders.py`](compile_shaders.py) |
 
 ## How the loader works
